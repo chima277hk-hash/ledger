@@ -10,7 +10,7 @@
 <meta name="application-name" content="小克記帳">
 <meta name="theme-color" content="#232538">
 <link rel="manifest" href="manifest.json">
-<title>我錢呢</title>
+<title>小克記帳</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#FBF9F6;color:#232536;font:16px/1.45 -apple-system,"PingFang HK","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
@@ -109,6 +109,7 @@ h1{font-size:24px;margin:0;font-weight:800;letter-spacing:.04em}
 .petRoom .pet[data-pose="reach"] .aR{transform:translate(1px,-2px) rotate(-22deg);transform-box:fill-box;transform-origin:left bottom}
 .petRoom .pet[data-pose="hang"] svg{transform:translateY(-6%) scaleY(1.06);transform-origin:center bottom}
 .petRoom .pet[data-pose="hang"] .aR{transform:translate(-3px,-5px) rotate(-65deg) scaleX(2);transform-box:fill-box;transform-origin:left bottom}
+.petRoom .pet[data-contact="right"] .aR,.petRoom .pet[data-contact="left"] .aL{visibility:hidden}
 .petRoom .pet[data-pose="ride"] svg{rotate:-8deg;transform-origin:center bottom}
 .petRoom .pet[data-pose="walk"] :is(.lg1,.lg2){animation:step .42s linear infinite}
 .petRoom .pet[data-pose="walk"] .lg2{animation-delay:-.21s}
@@ -301,9 +302,10 @@ body.cny .primary{background:linear-gradient(135deg,#F0B849,#E0A02E);color:#2023
 .trio b{font-family:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,-apple-system,"PingFang HK",sans-serif;font-variant-numeric:tabular-nums;font-size:18px}
 .note{position:relative;z-index:1;margin-top:12px;font-size:14px;color:#F3C262}
 .reportChart{margin-top:16px}
-.chartPlot{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:8px}
+.chartPlot{display:grid;grid-template-columns:minmax(0,clamp(44px,20%,80px)) minmax(0,1fr);column-gap:5px;min-width:0}
 .chartTicks{position:relative;height:116px;color:#F1E7EE;font-size:10px;padding-right:4px}
-.chartTicks span{position:absolute;right:4px;transform:translateY(-50%);white-space:nowrap}
+.chartTicks span{position:absolute;inset-inline:0 3px;transform:translateY(-50%);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.chartUnit{display:block;margin-bottom:8px;color:#F1E7EE;font-size:10px}
 .chartBars{position:relative;display:grid;align-items:end;gap:2px;height:116px;border-left:1px solid #A3A2B5}
 .chartGrid{position:absolute;width:100%;border-top:1px solid rgba(255,255,255,.26);pointer-events:none}
 .chartBar{position:relative;align-self:stretch;min-width:0;padding:0;border:0;background:none;color:white}
@@ -312,6 +314,7 @@ body.cny .primary{background:linear-gradient(135deg,#F0B849,#E0A02E);color:#2023
 .chartBar:hover,.chartBar[aria-pressed="true"]{background:rgba(255,255,255,.13)}
 .chartAxis{grid-column:2;display:grid;gap:2px;text-align:center;font-size:10px;color:#F1E7EE;padding-top:5px}
 .chartAxis span{white-space:nowrap;min-width:0}
+@media(max-width:370px){.chartAxis{font-size:9px}.chartBars,.chartAxis{gap:1px}}
 .chartDetail{min-height:28px;margin-top:8px;color:#F3C262;font-size:13px;font-weight:700}
 .panel{background:#FFFFFF;border:1px solid #F0EAE3;border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 4px 16px rgba(35,37,54,.03)}
 h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
@@ -551,7 +554,7 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
       <div class="petCareBar">
         <button class="sceneBtn" id="sceneBtn" type="button" aria-label="選擇場景" aria-haspopup="dialog">小克房間</button>
         <button class="sceneBtn" id="weatherBtn" type="button" aria-label="切換窗外天氣">✨ <span id="weatherName">晴空</span></button>
-        <button class="sceneBtn" id="actBtn" type="button" aria-label="切換小克正在做的事">🐾 <span id="actName">乖乖等冬冬</span></button>
+        <button class="sceneBtn" id="actBtn" type="button" aria-label="切換小克正在做的事">在幹嘛？</button>
         <button class="cookieBtn" id="feedCookie" type="button">🍪 餅乾 <b id="cookieCnt">0</b></button>
         <button class="cookieBtn" id="giftBoxBtn" type="button">🎁 羈絆 <b id="affCnt">❤️ 0</b></button>
       </div>
@@ -1210,10 +1213,12 @@ function reportChart(start, end, expenses) {
   const columns = 'repeat(' + buckets.length + ',minmax(0,1fr))';
   const ticks = Array.from({ length: 5 }, (_, i) => i);
   const active = buckets.find(bucket => bucket.key === rep.dayFilter);
+  const axisFormat = new Intl.NumberFormat('en-US', { notation: top >= 1000 ? 'compact' : 'standard', maximumFractionDigits: 2 });
   return `<div class="reportChart" aria-label="支出柱狀圖">
+    <span class="chartUnit">${baseName()}</span>
     <div class="chartPlot">
       <div class="chartTicks" aria-hidden="true">${ticks.map(i =>
-        `<span style="top:${100-i*25}%">${curSym(baseCur())}${(i*tickStep).toLocaleString('en-US', {maximumFractionDigits:2})}</span>`).join('')}</div>
+        `<span style="top:${100-i*25}%">${axisFormat.format(i*tickStep)}</span>`).join('')}</div>
       <div class="chartBars" style="grid-template-columns:${columns}">
         ${ticks.map(i => `<div class="chartGrid" style="bottom:${i*25}%"></div>`).join('')}
         ${buckets.map(bucket => `<button type="button" class="chartBar" data-chart="${bucket.key}"
@@ -2237,11 +2242,10 @@ function outfitSvg(lv, g) {
     switch (lv) {
  
       case 9: // 垂耳兔兔
-        back = paint('#AD799B',[-8,1,4,8],[5,0,4,9],[-9,5,2,5],[8,4,2,6])
-          +paint('#FCE6EF',[-7,0,4,5],[4,0,4,5],[-8,3,3,6],[6,3,3,6])
-          +paint('#EEAECF',[-7,4,1,4],[7,4,1,4]);
-        front = paint('#FCE6EF',[-6,0,12,2],[-5,bottom-2,10,2])
-          +paint('#B56C94',[-3,bottom-2,6,1])+paint('#FFF9FB',[-1,bottom-2,2,2]);
+        front = paint('#A65B8A',[-13,3,5,8],[8,3,5,8],[-12,10,4,2],[8,10,4,2],[-9,1,4,3],[5,1,4,3])
+          +paint('#FFF1FA',[-12,3,4,7],[8,3,4,7],[-11,10,2,1],[9,10,2,1],[-8,1,16,2])
+          +paint('#F4A4CB',[-11,5,2,5],[9,5,2,5])
+          +paint('#B56C94',[-4,bottom-2,8,1])+paint('#FFF9FB',[-1,bottom-2,2,2]);
         break;
       case 10: // 奶油小羊
         back = paint('#B08B78',[-10,y+1,4,3],[6,y+1,4,3]);
@@ -2250,15 +2254,15 @@ function outfitSvg(lv, g) {
           +paint('#C98E9B',[-9,y+2,2,1],[7,y+2,2,1])+paint('#C9A563',[-1,bottom-1,2,1]);
         break;
       case 11: // 桃花和服
-        front = paint('#715279',[-7,bottom-4,14,4],[-6,0,10,1])
-          +paint('#BA7EA0',[-6,bottom-4,12,2],[-5,bottom-2,10,2])
-          +paint('#FBE1D9',[-4,bottom-4,2,1],[-2,bottom-3,2,1],[0,bottom-2,1,1],[4,1,5,1],[6,0,1,4])
-          +paint('#F4BD73',[-6,bottom-1,12,1],[6,1,1,1],[8,3,1,2]);
+        front = paint('#715279',[-8,bottom-2,16,2],[-9,bottom-4,3,3],[6,bottom-4,3,3])
+          +paint('#BA7EA0',[-7,bottom-2,14,1],[-8,bottom-4,2,2],[6,bottom-4,2,2])
+          +paint('#FBE1D9',[-5,bottom-2,2,1],[3,bottom-2,2,1],[5,3,5,1],[7,2,1,3])
+          +paint('#F4BD73',[-6,bottom-1,12,1],[7,3,1,1])+paint('#BE7197',[9,4,1,2]);
         break;
       case 12: // 海軍水手
-        front = paint('#F7FCFF',[-6,0,12,3],[-8,3,16,1],[-7,bottom-3,14,3])
-          +paint('#254B89',[-7,3,14,1],[-5,bottom-3,2,2],[3,bottom-3,2,2],[-2,bottom-1,4,1])
-          +paint('#DF5869',[-1,bottom-3,2,2],[-1,1,2,1]);
+        front = paint('#F7FCFF',[-6,0,12,3],[-8,3,16,1],[-7,bottom-2,14,2])
+          +paint('#254B89',[-7,3,14,1],[-6,bottom-3,2,1],[4,bottom-3,2,1],[-4,bottom-2,2,1],[2,bottom-2,2,1])
+          +paint('#DF5869',[-1,bottom-2,2,2],[-1,1,2,1]);
         break;
       case 13: // 午後園丁
         front = paint('#A96D43',[-7,1,14,2],[-9,3,18,1])+paint('#E7BB75',[-6,0,12,2],[-8,3,16,1])
@@ -2340,16 +2344,128 @@ const ROOM_ACTS = [
 
 const SCENE_PALETTE = { d:'#302837', t:'#795047', a:'#C48762', w:'#FFF2D9',
   s:'#BAC8DC', b:'#66AFC8', r:'#DE6575', o:'#F3BD5D', g:'#529278', l:'#A6C779', p:'#CB95CE' };
-const EXTRA_SCENES = [["kitchen","暖光廚房","#AD8176","#674B50","6,7,56,29,a 8,9,52,24,w 10,11,48,20,b 12,13,8,15,a 23,13,8,15,a 34,13,8,15,a 45,13,12,15,a 9,33,51,3,d 6,38,56,11,t 8,38,51,3,w",[["切菜","chop","40,38,17,5,a 44,38,5,3,o 46,37,2,1,g 48,31,8,2,s 55,30,4,2,d","think"],["翻炒","sway","41,37,13,6,d 54,37,6,2,d 43,37,3,2,o 49,36,3,2,g 46,31,2,3,w","grin"],["攪湯","sway","42,38,13,7,r 40,37,17,2,s 48,32,2,7,a 53,30,1,3,w","think"],["揉麵","chop","40,39,18,5,a 44,37,10,5,w 43,35,13,2,t 41,35,2,2,d","happy"],["烤吐司","lift","43,38,13,7,s 46,34,7,6,a 47,34,5,3,w 55,41,2,1,r","wow"],["盛飯","lift","42,40,15,3,b 45,43,9,2,b 45,37,9,3,w 54,35,5,1,t","grin"]]],
-  ["study","燈下書房","#555172","#433648","5,8,21,27,d 7,10,17,22,a 9,11,3,8,r 13,10,3,9,b 17,13,5,6,g 8,20,15,2,t 10,24,4,6,p 16,23,3,8,w 43,11,16,10,d 45,13,12,6,w 43,41,18,3,t 45,44,2,6,a 57,44,2,6,a",[["翻書","sway","41,38,9,6,w 51,38,8,6,w 49,39,2,5,t 43,40,5,1,s 53,40,4,1,s","think"],["寫筆記","tap","42,37,13,7,w 43,39,8,1,s 43,41,7,1,s 51,34,8,1,o 58,34,1,1,d","think"],["打字","tap","42,33,15,9,d 44,34,11,6,b 46,36,7,1,w 39,43,20,2,s","cool"],["整理藏書","lift","43,40,13,4,r 45,36,12,4,b 42,32,13,4,g 44,33,2,2,w","happy"],["查看地圖","sway","42,33,15,10,w 45,35,3,5,g 48,39,5,2,b 52,35,2,6,r","think"],["封信","chop","41,39,16,5,w 47,39,4,3,r 48,34,3,5,t 47,34,5,2,o","happy"]]],
-  ["metro","地鐵車廂","#526579","#344156","0,1,68,6,s 0,35,68,8,d 5,10,20,15,d 7,12,16,10,b 8,15,14,2,w 41,9,22,21,d 43,11,18,16,b 44,18,16,2,w 4,33,15,6,b 5,38,14,3,d 29,6,2,38,o 56,6,1,4,w 54,9,5,2,w",[["扶著吊環","sway","44,22,1,8,o 42,29,5,1,o 42,30,1,4,o 46,30,1,4,o 43,34,3,1,o","happy"],["查看路線","tap","43,33,16,8,w 45,37,12,1,b 48,36,2,3,r 54,36,2,3,g","think"],["刷交通卡","tap","47,36,12,10,s 49,37,8,2,g 43,31,8,5,o 44,32,4,1,w","cool"],["戴耳機聽歌","lift","21,22,26,2,d 20,24,3,8,b 46,24,3,8,b 52,29,2,6,p 53,29,4,1,p","sing"],["看窗外燈光","roll","45,15,4,2,w 51,17,7,2,o 49,21,5,2,w","wow"],["拉旅行箱","roll","49,37,11,9,r 50,32,1,5,s 46,32,5,1,s 51,45,2,2,d 57,45,2,2,d","grin"]]],
-  ["park","樹蔭公園","#74A7A6","#527852","0,29,68,24,g 0,43,68,7,a 9,12,3,21,t 2,7,19,15,g 4,7,13,7,l 55,9,3,23,t 48,4,18,16,g 49,4,10,6,l 48,35,17,4,t 50,39,2,4,d 61,39,2,4,d",[["放風箏","sway","52,22,4,2,r 50,24,8,4,p 52,28,4,2,r 54,30,1,5,w 51,34,4,1,w 50,35,1,4,w","wow"],["滑滑板","roll","22,46,25,2,d 24,48,3,2,s 43,48,3,2,s 23,45,22,1,r","grin"],["丟飛盤","roll","47,31,12,2,o 49,30,8,1,w","grin"],["吹泡泡","lift","46,34,3,5,o 50,30,5,5,b 51,31,2,1,w 57,24,4,4,b 58,25,1,1,w","wow"],["觀鳥","sway","44,32,9,4,d 44,33,3,4,b 50,33,3,4,b 57,21,4,2,t 61,21,2,1,o","think"],["野餐","lift","42,43,19,4,r 44,44,2,2,w 50,44,2,2,w 55,44,2,2,w 47,38,8,5,a 49,39,4,1,g","happy"]]],
-  ["cafe","街角咖啡店","#A97974","#5C3C44","4,5,25,23,d 6,7,21,17,b 7,8,6,15,w 17,8,1,15,w 42,9,20,12,d 43,10,18,9,g 45,12,13,1,w 46,15,9,1,w 41,42,21,3,t 45,45,2,5,a 57,45,2,5,a",[["手沖咖啡","sway","44,34,9,5,s 52,35,5,1,s 56,36,1,3,w 53,41,7,3,a","think"],["倒牛奶","sway","44,32,8,5,s 50,37,1,3,w 48,40,9,4,r 50,40,5,1,w","happy"],["端蛋糕","lift","42,43,17,2,s 46,38,9,5,p 46,40,9,1,w 50,36,2,2,r","grin"],["磨咖啡豆","roll","45,36,11,8,t 44,35,13,1,a 49,30,2,5,s 50,30,6,1,d","think"],["畫杯面拉花","tap","44,37,12,7,r 45,37,10,3,t 47,37,2,1,w 50,37,2,1,w 48,38,3,1,w","love"],["擦桌子","roll","43,39,9,4,b 44,39,6,1,w 54,35,1,4,o 52,37,5,1,o","happy"]]],
-  ["beach","海邊沙灘","#82B9CC","#CCA16B","0,24,68,14,b 0,31,68,2,w 0,35,68,2,s 0,38,68,15,a 7,14,17,2,r 5,16,21,3,w 14,19,2,21,t 48,42,4,2,w 55,45,6,2,t",[["堆沙堡","chop","43,39,16,7,t 47,35,8,7,a 46,35,3,2,o 54,35,3,2,o 51,29,1,7,d 52,29,5,3,r","grin"],["撿貝殼","lift","46,40,11,5,p 48,38,7,7,w 48,41,2,3,r 53,41,2,3,r","love"],["玩沙灘球","lift","46,31,9,9,w 46,34,9,3,r 49,31,3,9,b","grin"],["抱衝浪板","sway","51,23,3,24,r 49,26,7,18,p 51,31,3,8,w","cool"],["拍海浪","tap","44,33,12,7,d 46,31,4,2,s 48,35,5,4,b 49,36,2,2,w","think"],["看小螃蟹","roll","44,42,10,5,r 42,40,3,3,r 54,40,3,3,r 46,42,1,1,d 51,42,1,1,d","wow"]]],
-  ["camp","林間營地","#494761","#444B42","0,34,68,19,g 1,32,24,13,d 6,23,8,9,t 14,24,10,20,a 17,34,5,10,t 53,8,4,36,t 48,7,14,20,g 45,18,19,13,l 7,9,3,2,w 37,6,2,2,w",[["烤棉花糖","sway","44,38,13,1,a 56,36,5,4,w 52,44,9,2,t 55,40,4,5,o 57,41,2,3,r","grin"],["添木柴","chop","44,40,13,3,t 48,38,8,3,a 53,34,3,5,o 55,36,3,4,r","think"],["掛營燈","lift","51,29,4,2,s 49,32,8,8,d 50,33,6,5,o 52,34,2,3,w","happy"],["綁帳篷繩","tap","44,42,12,1,w 46,40,9,1,w 53,35,1,8,s 52,43,3,1,d","think"],["看星圖","sway","44,34,13,10,b 46,36,2,2,w 52,36,2,2,w 49,39,2,2,o 54,41,1,1,w","wow"],["彈吉他","sway","41,38,9,8,t 43,39,6,6,a 46,41,2,2,d 49,39,10,2,a 58,38,3,4,t","sing"]]],
-  ["greenhouse","玻璃溫室","#659C89","#5C634F","6,5,56,35,b 8,7,52,31,l 10,8,1,29,w 22,8,1,29,w 34,8,1,29,w 46,8,1,29,w 57,8,1,29,w 8,20,52,1,w 5,42,18,3,t 8,34,10,8,a 11,29,2,6,g 8,29,10,3,l 45,43,18,3,a",[["澆水","sway","43,35,9,7,b 51,35,5,2,b 55,38,1,2,w 57,40,1,2,w 54,44,6,3,a","happy"],["修剪枝葉","chop","44,35,8,2,s 44,39,8,2,s 51,36,5,4,r 56,33,4,6,g","think"],["移植幼苗","lift","45,41,13,4,a 48,36,2,5,g 46,35,6,2,l 55,34,5,2,s","happy"],["播種","tap","44,33,8,6,w 45,34,6,2,g 53,40,2,2,a 57,43,2,2,a","think"],["摘番茄","lift","48,31,2,12,g 44,37,5,5,r 50,35,6,5,r 44,43,14,3,a","grin"],["量植物高度","tap","55,29,3,16,o 55,32,2,1,d 55,36,2,1,d 55,40,2,1,d 47,35,2,9,g 44,34,9,3,l","think"]]],
-  ["studio","手作畫室","#8C788D","#5C4B63","6,8,18,17,d 8,10,14,13,w 10,14,10,3,p 10,18,10,3,b 48,11,13,15,t 49,12,11,10,w 50,17,8,3,r 50,20,8,3,b 50,25,2,14,a 59,25,2,14,a 6,43,17,3,a",[["畫水彩","tap","44,35,11,9,w 46,37,5,2,b 49,40,4,2,p 54,33,6,1,t 58,33,2,1,r","think"],["調顏料","sway","42,40,16,5,t 44,41,2,2,r 48,41,2,2,o 52,41,2,2,b 56,41,1,2,p 48,35,9,1,a","happy"],["剪色紙","chop","42,40,14,5,b 49,37,6,1,s 49,34,6,1,s 54,35,5,3,r","think"],["捏陶土","roll","45,41,12,5,a 48,37,6,5,t 47,36,8,2,a 43,46,16,1,d","grin"],["縫布偶","tap","45,38,12,7,p 47,36,3,3,p 53,36,3,3,p 48,40,1,1,d 53,40,1,1,d 53,34,6,1,s","love"],["掛上畫作","lift","43,32,15,13,t 45,34,11,9,w 46,37,8,3,b 48,36,4,2,o","grin"]]],
-  ["observatory","屋頂觀星台","#292E57","#4B4263","0,39,68,14,d 0,36,68,2,s 4,37,2,9,s 17,37,2,9,s 62,37,2,9,s 8,8,2,2,w 24,5,1,2,w 47,11,2,2,w 59,8,3,2,o 54,12,8,8,o 55,12,3,4,b 15,22,2,1,w",[["轉動望遠鏡","sway","43,34,17,4,s 58,33,3,6,b 47,37,2,7,d 44,43,8,2,d","think"],["畫星座","tap","42,36,15,8,b 44,37,2,2,w 48,39,2,2,w 53,37,2,2,o 46,39,7,1,s","wow"],["拍月亮","tap","44,32,13,8,d 46,30,5,2,s 50,34,5,5,b 51,35,3,2,w","think"],["數流星","roll","49,20,5,2,w 53,19,6,1,b 57,18,5,1,b 48,21,2,1,o","wow"],["調整三腳架","chop","48,31,5,4,s 50,35,1,10,s 47,39,1,6,s 53,39,1,6,s 45,44,4,1,d 53,44,4,1,d","think"],["喝熱茶等日出","glow","46,39,9,6,r 55,40,3,3,a 48,35,1,3,w 51,33,1,4,s 46,46,15,1,a","happy"]]]];
+const EXTRA_SCENES = [
+  ["kitchen", "暖光廚房", "#AD8176", "#674B50",
+    "0,5,68,31,w 0,24,68,13,s 0,28,68,1,w 0,33,68,1,w 11,24,1,13,w 26,24,1,13,w 41,24,1,13,w 56,24,1,13,w 3,7,23,11,t 4,8,21,9,a 14,8,1,9,t 10,13,2,1,o 17,13,2,1,o 40,7,24,11,t 41,8,22,9,a 51,8,1,9,t 47,13,2,1,o 54,13,2,1,o 27,17,12,2,d 29,14,8,3,s 31,8,4,6,s 6,22,15,1,t 8,23,1,5,d 15,23,1,4,d",
+    [
+      ["切菜","chop","think","prep","12,35,14,2,a 17,34,4,2,o 23,35,2,1,g","16,31,8,2,s 14,31,3,1,d",[15,32]],
+      ["翻炒","sway","grin","stove","35,34,12,2,d 34,34,3,1,d 37,33,7,1,o","38,32,2,1,g 42,31,2,1,r 44,30,1,1,o",[35,34]],
+      ["攪湯","sway","think","stove","36,31,10,5,r 35,31,12,1,d 34,32,2,1,d 46,32,1,1,d 37,32,2,3,p","39,28,2,4,t 42,28,1,2,w",[40,29]],
+      ["揉麵","chop","happy","prep","9,35,16,2,a 14,33,9,2,w","13,32,12,1,t 12,32,2,1,d 24,32,2,1,d",[14,32]],
+      ["烤吐司","lift","wow","oven","52,43,13,7,d 52,49,13,2,s 54,47,10,1,o 56,44,6,3,a 57,44,4,1,w","58,41,3,1,w",[56,47]],
+      ["盛飯","lift","grin","prep","10,33,9,4,r 9,32,11,1,d 21,35,8,2,b 22,34,6,1,w","18,30,6,1,t 23,30,2,2,w",[19,30]]
+    ],
+    "2,37,29,3,w 3,40,27,11,t 4,41,12,9,a 17,41,12,9,a 8,43,4,1,o 20,43,4,1,o 33,36,14,3,d 34,39,12,12,s 35,41,10,8,t 36,37,3,1,o 42,37,3,1,o 51,37,15,14,s 52,39,13,2,d 54,40,3,1,o 60,40,3,1,o 53,43,11,6,d 54,44,9,4,b 54,44,7,1,s",
+    {"prep":[13,47,"lean"],"stove":[34,46,"reach"],"oven":[55,49,"lean"]}],
+  ["study", "燈下書房", "#555172", "#433648",
+    "2,6,22,31,t 4,8,18,26,d 4,15,18,1,a 4,24,18,1,a 4,33,18,1,a 6,9,3,6,r 10,10,3,5,o 14,9,4,6,g 5,18,4,6,b 10,17,3,7,p 15,19,6,5,w 6,27,5,6,g 12,26,4,7,r 17,28,3,5,o 39,5,23,19,t 41,7,19,15,b 50,7,1,15,w 41,14,19,1,w 44,10,3,1,w 54,9,4,1,w 0,45,68,1,a 31,39,12,6,t 33,37,8,3,a 32,45,2,6,t",
+    [
+      ["翻書","sway","think","desk","44,39,7,3,w 51,39,5,3,s","44,37,7,2,w 50,38,1,3,t",[46,39]],
+      ["寫筆記","tap","think","desk","43,38,11,4,w 45,39,7,1,s 45,41,5,1,s","47,37,7,1,o",[47,38]],
+      ["打字","tap","cool","desk","45,33,11,7,d 46,34,9,5,b 47,35,6,1,w 43,40,15,2,s","46,40,5,1,w",[45,41]],
+      ["整理藏書","lift","happy","shelf","6,17,4,7,g 15,17,4,7,p","20,27,4,8,r 21,27,2,1,w",[22,30]],
+      ["查看地圖","sway","think","desk","43,35,13,7,w 47,37,3,3,g 52,36,2,4,b","47,39,5,1,r",[46,39]],
+      ["封信","chop","happy","desk","44,38,12,4,w 48,39,4,2,r","49,35,3,3,o",[49,37]]
+    ],
+    "28,42,37,2,a 29,44,35,2,t 31,46,2,6,t 61,46,2,6,t 55,40,7,2,d 58,32,2,8,t 55,30,7,3,o 56,33,5,1,w",
+    {"desk":[39,45,"sit"],"shelf":[24,48,"reach"]}],
+  ["metro", "地鐵車廂", "#526579", "#344156",
+    "0,4,68,4,s 3,10,30,15,d 5,12,26,11,b 6,14,10,2,w 25,13,4,2,s 35,10,28,15,d 37,12,24,11,b 38,17,22,2,s 0,27,68,2,s 3,32,37,8,b 4,32,34,2,s 4,39,35,3,d 45,9,1,31,o 48,27,16,15,s 49,28,7,12,d 57,28,6,12,d 0,48,68,1,s 50,45,14,1,o",
+    [
+      ["扶著吊環","sway","happy","strap","42,8,1,14,o 40,22,5,1,o 40,23,1,3,o 44,23,1,3,o 41,26,3,1,o","",[41,26]],
+      ["查看路線","tap","think","seat","30,34,11,6,w 32,36,7,1,b 34,35,1,3,r","36,36,1,2,g",[31,38]],
+      ["刷交通卡","tap","cool","exit","57,39,6,8,d 56,37,8,3,s 58,38,4,1,g","55,36,4,2,o",[56,37]],
+      ["戴耳機聽歌","lift","sing","seat","20,28,14,2,d 19,30,2,4,b 33,30,2,4,b","36,29,2,4,p 38,29,2,1,p",null],
+      ["看窗外燈光","roll","wow","seat","39,20,7,1,s 50,21,10,1,s","41,15,8,1,w 53,17,5,1,o",null],
+      ["拉旅行箱","roll","grin","aisle","45,40,10,7,r 46,39,8,1,p 46,47,2,2,d 52,47,2,2,d 45,36,1,4,s 41,35,5,1,s","",[42,36]]
+    ],
+    "",
+    {"strap":[33,49,"hang"],"seat":[27,43,"sit"],"exit":[48,50,"reach"],"aisle":[34,50,"walk"]}],
+  ["park", "樹蔭公園", "#74A7A6", "#527852",
+    "0,25,68,28,g 0,31,68,3,l 0,44,68,8,a 0,50,68,1,w 7,12,4,27,t 6,10,10,6,g 2,12,16,10,g 4,11,10,5,l 51,9,4,27,t 47,7,14,12,g 45,10,18,10,g 49,8,10,5,l 46,36,17,2,a 46,39,17,2,t 48,41,2,4,d 59,41,2,4,d 17,34,2,2,o 22,37,2,2,p 43,34,2,2,w 64,31,2,2,r 27,8,13,3,w 31,6,6,2,w",
+    [
+      ["放風箏","sway","wow","lawn","34,31,4,1,w 37,27,1,4,w 38,23,1,4,w","37,18,4,2,r 35,20,8,3,p 37,23,4,1,r",[34,32]],
+      ["滑滑板","roll","grin","path","16,47,23,2,d 19,49,3,2,s 34,49,3,2,s","18,46,19,1,r",null],
+      ["丟飛盤","roll","grin","lawn","37,34,4,1,o","43,31,8,2,r 45,31,4,1,w",[38,34]],
+      ["吹泡泡","lift","wow","bench","53,34,2,4,o","56,30,4,3,b 61,26,3,3,w",[53,35]],
+      ["觀鳥","sway","think","bench","52,31,8,3,d 52,32,2,2,b 58,32,2,2,b","58,16,4,2,t 62,16,2,1,o",[53,32]],
+      ["野餐","lift","happy","picnic","22,45,29,5,r 23,46,6,1,w 35,47,6,1,w 44,45,6,1,w 39,41,10,5,a","38,38,6,2,w 39,37,4,1,g",[38,40]]
+    ],
+    "",
+    {"lawn":[27,44,"reach"],"path":[27,48,"ride"],"bench":[48,43,"sit"],"picnic":[30,49,"sit"]}],
+  ["cafe", "街角咖啡店", "#A97974", "#5C3C44",
+    "0,29,68,8,w 0,33,68,1,s 3,6,22,19,t 5,8,18,15,b 13,8,1,15,w 5,14,18,1,w 5,8,18,3,r 7,8,3,3,w 16,8,3,3,w 40,6,23,13,d 42,8,19,9,g 44,10,14,1,w 44,13,10,1,o 5,42,19,2,a 10,44,2,7,t 19,44,2,7,t 4,46,4,4,p 0,49,68,1,a 53,26,11,12,s 54,28,9,4,d 56,30,2,1,o",
+    [
+      ["手沖咖啡","sway","think","bar","44,37,8,4,w 45,38,6,2,t 53,39,6,2,r","49,33,6,3,s 54,35,3,1,w",[48,34]],
+      ["倒牛奶","sway","happy","bar","47,37,9,4,r 48,36,7,1,t","47,32,6,3,s 52,34,1,3,w",[48,33]],
+      ["端蛋糕","lift","grin","aisle","26,41,14,1,s 30,37,7,4,p 30,39,7,1,w","33,35,2,2,r",[29,41]],
+      ["磨咖啡豆","roll","think","bar","45,35,10,6,t 46,34,8,1,a 49,31,1,4,s","49,31,7,1,d",[51,31]],
+      ["畫杯面拉花","tap","love","bar","46,37,10,4,r 47,36,8,2,t","49,36,4,1,w 50,37,2,1,w",[47,36]],
+      ["擦桌子","roll","happy","table","8,41,16,2,a 10,43,2,7,t 20,43,2,7,t","17,39,6,2,b",[18,40]]
+    ],
+    "31,41,34,2,w 32,43,32,8,t 33,44,30,6,a 34,47,29,1,t",
+    {"bar":[38,48,"reach"],"table":[17,48,"lean"],"aisle":[23,51,"walk"]}],
+  ["beach", "海邊沙灘", "#82B9CC", "#CCA16B",
+    "0,21,68,16,b 0,24,68,1,s 0,29,68,1,w 0,34,68,2,w 0,36,68,17,o 3,34,19,1,b 31,35,16,1,s 52,34,12,1,b 5,18,15,2,r 3,20,19,2,w 9,20,4,2,r 13,22,1,17,t 5,41,17,4,p 6,42,15,1,w 46,42,1,1,t 52,49,3,1,a 59,43,4,1,w 34,8,9,2,w",
+    [
+      ["堆沙堡","chop","grin","sand","36,44,15,5,a 39,40,8,6,o 37,41,2,2,a 46,40,2,3,t 42,46,3,3,t","42,36,1,5,d 43,36,5,2,r",[36,45]],
+      ["撿貝殼","lift","love","shore","40,39,5,3,w 41,38,3,1,p","41,39,1,2,r",[40,39]],
+      ["玩沙灘球","lift","grin","towel","5,43,20,2,p 6,43,4,1,w","25,32,7,7,w 25,34,7,2,r 27,32,2,7,b",[23,37]],
+      ["抱衝浪板","sway","cool","walk","40,29,2,19,r 42,27,3,22,p 45,30,2,15,r 42,31,3,4,w","",[41,38]],
+      ["拍海浪","tap","think","shore","43,35,13,2,w 47,37,10,1,b","40,32,8,5,d 44,33,3,3,b",[41,35]],
+      ["看小螃蟹","roll","wow","sand","32,49,18,1,a","37,44,9,4,r 35,43,2,2,r 46,43,2,2,r 39,44,1,1,d 44,44,1,1,d",[37,45]]
+    ],
+    "",
+    {"sand":[29,50,"sit"],"shore":[33,43,"lean"],"towel":[17,47,"sit"],"walk":[35,50,"walk"]}],
+  ["camp", "林間營地", "#494761", "#444B42",
+    "0,33,68,20,g 0,38,68,2,l 3,33,24,12,a 6,28,18,10,a 9,26,13,9,o 12,23,7,5,o 12,32,8,13,t 14,30,4,3,t 15,36,4,9,d 51,8,3,32,t 46,11,13,5,g 43,15,18,9,g 45,12,11,5,l 9,10,2,1,w 27,6,1,1,o 34,12,1,1,w 43,7,2,1,w 57,9,1,1,w 43,46,19,3,t 47,45,3,1,s 56,45,3,1,s",
+    [
+      ["烤棉花糖","sway","grin","fire","51,43,8,3,r 53,40,4,5,o 54,39,1,3,w","44,38,11,1,a 54,37,3,2,w",[45,38]],
+      ["添木柴","chop","think","wood","51,43,8,3,r 53,40,4,4,o","45,41,7,2,t 46,41,2,1,a",[46,41]],
+      ["掛營燈","lift","happy","branch","47,26,12,2,t 54,28,1,5,s","52,32,6,7,d 53,33,4,4,o 54,34,2,2,w",[53,34]],
+      ["綁帳篷繩","tap","think","tent","18,34,1,2,w 19,36,2,1,w 21,37,1,3,w 22,40,2,1,w 24,41,1,5,w 24,46,2,2,s","25,41,2,1,w",[25,41]],
+      ["看星圖","sway","wow","log","27,45,18,4,t","39,36,11,6,b 40,37,2,1,w 46,37,2,1,o 44,39,2,1,w",[40,39]],
+      ["彈吉他","sway","sing","log","27,45,18,4,t","36,39,9,6,a 39,40,3,3,d 44,38,8,2,t 52,37,3,3,a",[45,39]]
+    ],
+    "",
+    {"fire":[39,49,"sit"],"wood":[39,49,"lean"],"branch":[46,44,"reach"],"tent":[25,49,"lean"],"log":[34,48,"sit"]}],
+  ["greenhouse", "玻璃溫室", "#659C89", "#5C634F",
+    "4,7,60,32,d 6,9,56,28,b 8,10,52,24,l 16,9,1,28,w 28,9,1,28,w 40,9,1,28,w 52,9,1,28,w 6,21,56,1,w 4,36,60,2,s 5,43,18,8,t 5,42,18,2,a 8,35,6,7,a 10,30,2,5,g 7,31,8,2,g 16,36,5,6,r 17,32,2,4,g 42,35,1,10,t 46,36,1,9,t 50,34,1,11,t",
+    [
+      ["澆水","sway","happy","left","14,38,8,5,a 16,31,2,8,g 13,32,8,2,l","22,34,6,4,b 20,35,3,1,b 18,36,1,2,w",[23,35]],
+      ["修剪枝葉","chop","think","vine","48,36,9,4,g 47,33,10,3,l 51,39,1,5,t","43,35,6,1,s 45,37,5,1,s",[44,37]],
+      ["移植幼苗","lift","happy","table","44,40,9,4,a 47,35,2,5,g 45,36,6,2,l","42,39,4,2,s",[43,40]],
+      ["播種","tap","think","table","43,40,13,4,t 44,41,11,2,a","43,35,5,3,w 47,38,1,1,o 49,39,1,1,o",[44,37]],
+      ["摘番茄","lift","grin","vine","48,34,2,10,g 44,34,8,2,l 50,38,3,3,r 53,35,3,3,r","45,36,3,3,r",[46,37]],
+      ["量植物高度","tap","think","vine","47,35,2,9,g 49,34,6,2,l 46,33,5,2,l","43,31,2,13,o 43,34,1,1,d 43,39,1,1,d",[44,38]]
+    ],
+    "42,44,22,2,a 43,46,20,5,t 44,43,5,2,g 52,43,7,2,g",
+    {"table":[35,49,"lean"],"vine":[39,48,"reach"],"left":[22,47,"lean"]}],
+  ["studio", "手作畫室", "#8C788D", "#5C4B63",
+    "4,6,23,17,d 5,7,21,15,w 7,9,17,10,b 7,15,17,4,p 16,10,4,3,o 40,9,7,5,t 41,10,5,3,l 52,6,11,9,t 53,7,9,7,w 55,9,5,3,r 43,21,20,2,t 44,17,5,4,b 51,18,4,3,r 57,16,3,5,o 0,49,68,1,a 7,45,13,4,t 8,44,11,2,a 52,34,2,13,t 61,34,2,13,t",
+    [
+      ["畫水彩","tap","think","easel","51,24,12,15,t 52,25,10,12,w 53,32,8,3,b 55,28,3,3,o","47,31,7,1,a",[48,31]],
+      ["調顏料","sway","happy","desk","27,42,36,3,a 28,45,2,6,t 60,45,2,6,t 42,39,14,3,w 44,39,2,2,r 49,40,2,1,b 53,39,2,2,o","40,37,8,1,t",[42,37]],
+      ["剪色紙","chop","think","desk","27,42,36,3,a 28,45,2,6,t 60,45,2,6,t 43,38,13,4,p","42,36,6,1,s 44,37,5,1,s",[43,36]],
+      ["捏陶土","roll","grin","wheel","40,44,14,2,d 43,46,8,5,s","44,40,7,4,t 43,39,9,1,a",[44,42]],
+      ["縫布偶","tap","love","desk","27,42,36,3,a 28,45,2,6,t 60,45,2,6,t 43,38,10,4,p 44,36,2,2,p 50,36,2,2,p 47,39,2,1,d","49,36,6,1,s",[49,36]],
+      ["掛上畫作","lift","grin","wall","48,20,14,12,t 49,21,12,10,w 50,25,10,5,b 52,23,3,3,o","54,18,2,2,s",[49,25]]
+    ],
+    "",
+    {"easel":[40,48,"reach"],"desk":[34,48,"sit"],"wheel":[33,50,"lean"],"wall":[41,43,"reach"]}],
+  ["observatory", "屋頂觀星台", "#292E57", "#4B4263",
+    "0,39,68,14,d 0,36,68,2,s 4,38,2,9,s 16,38,2,9,s 63,38,2,9,s 5,9,2,1,w 12,19,1,1,w 22,8,1,2,s 33,16,2,1,w 45,9,2,2,w 57,9,6,1,o 55,10,8,6,o 56,16,6,1,o 55,10,3,2,s 2,30,14,6,b 4,27,8,9,b 18,32,10,4,b 54,31,11,5,b 55,29,7,7,b 29,46,17,3,t 31,49,2,3,a 42,49,2,3,a",
+    [
+      ["轉動望遠鏡","sway","think","scope","49,37,2,10,s 46,46,3,1,s 51,46,3,1,s","44,33,14,4,b 57,32,3,4,s 44,35,2,1,d",[45,35]],
+      ["畫星座","tap","wow","bench","34,43,13,2,w 36,42,1,1,b 40,41,1,1,b","36,40,7,1,o",[37,41]],
+      ["拍月亮","tap","think","rail","44,32,9,6,d 45,31,3,1,s","48,33,3,3,b 49,34,1,1,w",[45,35]],
+      ["數流星","roll","wow","bench","","41,15,7,1,s 48,14,5,1,b 40,16,3,1,w",null],
+      ["調整三腳架","chop","think","scope","45,32,12,4,b 49,37,2,10,s 46,43,2,4,s 52,43,2,4,s 44,46,3,1,s 53,46,3,1,s","47,40,6,1,o",[48,40]],
+      ["喝熱茶等日出","glow","happy","bench","36,40,6,5,r 42,41,2,2,a 37,44,4,1,p","37,37,1,2,w 40,36,1,2,s",[41,41]]
+    ],
+    "",
+    {"scope":[37,49,"lean"],"bench":[32,48,"sit"],"rail":[39,49,"reach"]}]
+];
 const sceneById = id => EXTRA_SCENES.find(scene => scene[0] === id);
 let sceneActivity = 0;
 
@@ -2377,33 +2493,36 @@ function scenePixels(art) {
 }
 
 
-/* 各動作的站位、腳底高度、姿勢，以及固定在場景裡的前景。 */
-const SCENE_STAGING = {
-  kitchen: [[34,45,'reach','18,41,38,9,t 17,40,40,2,w'], [32,45,'lean','15,42,43,8,t 14,40,45,2,d'], [33,46,'reach','20,43,37,8,t 19,41,39,2,w'], [38,48,'lean','27,45,33,7,t 26,43,35,2,a'], [35,46,'reach','43,45,19,6,t 42,44,21,1,w'], [36,47,'reach','29,45,31,7,t 28,44,33,1,w']],
-  study: [[33,47,'sit','24,43,38,8,t 23,42,40,2,a'],[34,48,'lean','24,43,38,8,t 23,42,40,2,a'],[32,48,'sit','23,43,39,8,t 22,42,41,2,a'],[42,40,'reach','49,45,11,2,t'],[47,47,'sit','33,43,29,2,t'],[35,49,'lean','24,45,38,7,t 23,43,40,2,a']],
-  metro: [[34,48,'hang',''],[46,44,'sit','32,39,30,5,b 31,43,32,2,d 36,45,2,5,s 57,45,2,5,s'],[35,49,'reach','54,43,7,8,d'],[34,43,'sit','20,38,29,6,b 19,43,31,2,d 23,45,2,4,s 45,45,2,4,s'],[49,43,'sit','35,39,27,5,b 34,43,29,2,d 39,45,2,5,s 58,45,2,5,s'],[39,49,'walk','']],
-  park: [[40,45,'reach','53,47,9,2,l'],[35,46,'ride','10,50,12,2,l'],[39,45,'reach','45,48,9,2,l'],[40,47,'sit','30,45,18,3,a'],[27,47,'lean','20,45,12,2,l'],[36,50,'sit','27,48,34,2,r 28,48,6,2,w']],
-  cafe: [[33,48,'reach','21,43,41,8,t 20,42,43,2,a'],[35,48,'lean','22,44,40,7,t 21,43,42,2,a'],[40,48,'walk',''],[34,47,'reach','21,43,41,8,t 20,42,43,2,a'],[39,49,'lean','31,45,31,6,t 30,44,33,1,a'],[34,48,'lean','20,45,42,6,t 19,44,44,1,a']],
-  beach: [[35,49,'sit','27,48,13,2,o'],[40,49,'lean','33,48,10,2,w'],[39,44,'ride','31,48,16,1,a'],[46,47,'walk','55,48,8,2,w'],[38,39,'lean','24,39,13,1,w'],[33,49,'sit','27,48,10,2,o']],
-  camp: [[38,49,'sit','25,46,21,3,t'],[37,49,'lean','27,48,14,2,l'],[43,43,'reach',''],[35,49,'lean','22,48,13,2,l'],[39,47,'sit','27,44,19,3,t'],[36,48,'sit','25,47,19,3,t']],
-  greenhouse: [[38,48,'reach','30,47,11,2,g'],[39,47,'reach','23,45,15,3,a'],[38,49,'lean','30,45,32,6,t 29,43,34,2,a'],[36,48,'sit','26,45,13,4,a'],[38,47,'reach',''],[45,48,'lean','26,46,15,4,g']],
-  studio: [[36,48,'sit','26,44,34,7,t 25,43,36,2,a'],[37,49,'lean','27,46,33,5,t 26,44,35,2,a'],[36,48,'lean','26,45,34,6,t 25,44,36,2,a'],[38,49,'sit','30,46,28,4,t'],[37,49,'sit','31,47,16,3,t'],[37,42,'reach','46,46,12,3,t']],
-  observatory: [[39,46,'lean',''],[34,49,'sit','25,46,18,3,t'],[37,48,'reach',''],[44,48,'sit','35,45,18,4,t'],[41,48,'lean',''],[39,49,'sit','27,47,21,3,t']]
-};
-
 function stagePet(stage) {
   const pet = $('pet');
   const [x,y,pose] = stage || [34,49,''];
   pet.dataset.pose = pose;
+  pet.dataset.contact = '';
   pet.style.setProperty('--pet-x', x / 68 * 100 + '%');
   pet.style.setProperty('--pet-y', y / 53 * 100 + '%');
 }
 
-function renderExtraScene(scene, tod, weather) {
-  const [id, name, sky, ground, background, moves] = scene;
+function sceneHand([x, y, pose], [hx, hy]) {
+  const side = hx >= x ? 1 : -1;
+  const shoulderX = x + side * 8;
+  const shoulderY = y - (pose === 'sit' ? 8 : 10);
+  const dx = hx - shoulderX, dy = hy - shoulderY;
+  const steps = Math.min(4, Math.max(Math.abs(dx), Math.abs(dy)));
+  let pixels = pr(shoulderX - 1, shoulderY - 1, 3, 3, PC);
+  const distance = Math.max(1, Math.abs(dx), Math.abs(dy));
+  for (let step = 1; step <= steps; step++) {
+    const handX = shoulderX + Math.round(dx * step / distance);
+    const handY = shoulderY + Math.round(dy * step / distance);
+    pixels += pr(handX - 1, handY - 1, 3, 3, PC);
+  }
+  return '<g class="sceneHand">' + pixels + '</g>';
+}
 
-  const [action, motion, prop, face] = moves[sceneActivity];
-  const placement = SCENE_STAGING[id][sceneActivity];
+function renderExtraScene(scene, tod, weather) {
+  const [id, , sky, ground, background, moves, front, stations] = scene;
+
+  const [, motion, face, station, fixed, moving, hand] = moves[sceneActivity];
+  const placement = stations[station];
   stagePet(placement);
   const outdoor = ['park', 'beach', 'camp', 'observatory'].includes(id);
   let art = pr(0,0,68,53,sky) + pr(0,43,68,10,ground) + scenePixels(background);
@@ -2415,12 +2534,12 @@ function renderExtraScene(scene, tod, weather) {
     art += `<g class="${motionClass}">${drops}</g>`;
   }
   $('roomBg').innerHTML = art;
-const foreground = placement[3] ? scenePixels(placement[3]) : '';
-  const strap = id === 'metro' && sceneActivity === 0
-    ? pr(44,6,2,17,'#F3BD5D') + pr(42,22,6,1,'#F3BD5D') + pr(42,23,1,4,'#F3BD5D')
-      + pr(47,23,1,4,'#F3BD5D') + pr(43,27,4,1,'#F3BD5D') : '';
-  $('roomFg').innerHTML = foreground + (strap || `<g class="sceneProp ${motion}">${scenePixels(prop)}</g>`);
-  $('actBtn').textContent = action;
+  const furnishings = front ? scenePixels(front) : '';
+  const fixtures = fixed ? scenePixels(fixed) : '';
+  const movement = moving ? '<g class="sceneProp ' + motion + '">' + scenePixels(moving) + '</g>' : '';
+  $('pet').dataset.contact = hand ? (hand[0] >= placement[0] ? 'right' : 'left') : '';
+  const contact = hand ? sceneHand(placement, hand) : '';
+  $('roomFg').innerHTML = furnishings + fixtures + movement + contact;
   if (petMood && petMood !== 'sleep') setFace(face, 4500);
 }
 
@@ -2495,10 +2614,6 @@ function renderRoomScene() {
   if ($('weatherBtn')) {
     $('weatherBtn').innerHTML = `${wObj.icon} <span id="weatherName">${esc(wObj.name)}</span>`;
   }
-  if ($('actBtn')) {
-    $('actBtn').innerHTML = `${actObj.icon} <span id="actName">${esc(actObj.name)}</span>`;
-  }
-
   if (scene) { renderExtraScene(scene, todObj, wObj); return; }
   stagePet(null);
 
@@ -2681,10 +2796,11 @@ function cycleActScene() {
   const scene = currentScene();
   if (scene) {
     sceneActivity = (sceneActivity + 1) % scene[5].length;
-    const [, motion,, face] = scene[5][sceneActivity];
+    const [, motion, face] = scene[5][sceneActivity];
     renderRoomScene();
     const animation = { chop:'jiggle', sway:'wave', lift:'cheer', glow:'think', roll:'stroll', tap:'inspect' };
-    act(animation[motion], face);
+    if (scene[5][sceneActivity][6]) setFace(face, 2200);
+    else act(animation[motion], face);
     return;
   }
   const aIdx = ROOM_ACTS.findIndex(x => x.id === curAct);
