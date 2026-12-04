@@ -158,12 +158,26 @@ body.cny .amountRow span{color:#F3C262}
 #amount:focus{border-bottom-color:#FF8E9E}
 body.cny #amount:focus{border-bottom-color:#F3C262}
 
-.calcBar{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;min-height:28px}
-.calcOps{display:flex;gap:6px}
-.calcOps button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.09);color:#F9F6F2;border-radius:9px;padding:3px 11px;font-size:14px;font-weight:700}
-.calcOps button:active{background:rgba(255,255,255,.24)}
-#calcHint{font-size:13.5px;color:#F3C262;font-weight:700}
-
+.amountRow input[readonly],.editAmountBox input[readonly]{cursor:pointer}
+#amount::placeholder{font-size:24px}
+.calcDone{display:block;width:100%;min-height:42px;margin-top:6px;border:0;border-radius:10px;background:#FFF4EC;color:#342A3A;font-weight:700}
+.calcKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.calcKeys button{min-height:42px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;touch-action:manipulation}
+.calcKeys button:active{background:#57384b}
+.calcKeys button[data-key="="]{background:#C6445B}
+.calcPreview{min-height:24px;text-align:right;color:#F3C262;font-size:13.5px;font-weight:700;padding-top:3px}
+.noteHistory{max-height:200px;overflow:auto;overscroll-behavior:contain;border:1px solid #EAE3DC;background:#fff;border-radius:12px;margin-top:6px}
+.noteHistory button{display:block;width:100%;text-align:left;padding:9px 12px;overflow-wrap:anywhere;border:0;background:#fff;min-height:38px}
+.noteHistory button+button{border-top:1px solid #F4EFE9}
+.editFields{display:grid;gap:10px;text-align:left;margin-top:12px}
+.editFields label{display:grid;gap:4px;font-size:14px}
+.editFields select,.editFields input{width:100%;min-width:0;padding:8px;border:1px solid #EAE3DC;border-radius:10px;background:#fff;font-size:16px}
+.editFields .editPair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.editAmountBox{background:#252840;border-radius:14px;padding:10px;color:#fff}
+.editAmountBox input{background:transparent;color:#fff;text-align:right;font-size:23px}
+#modal:has(.editFields) .mcard{max-width:420px}
+.editFields .mbtns{margin-top:0}
+.editFields .mbtns button{flex:1}
 .alertCard{background:linear-gradient(135deg,#FFFDFB,#FFF4EC);border:1px solid #F3D9C6;border-radius:18px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 14px rgba(180,83,47,.06)}
 .alertCard b{display:block;font-size:14px;color:#8C3B20;margin-bottom:2px}
 .alertCard span{font-size:12.5px;color:#6E5A4F;display:block}
@@ -237,8 +251,6 @@ body.cny #amount:focus{border-bottom-color:#F3C262}
 body.cny .primary{background:linear-gradient(135deg,#F0B849,#E0A02E);color:#202336;box-shadow:0 8px 20px -4px rgba(224,160,46,.32)}
 .ghost{border:1px solid #EAE3DC;background:#FFFFFF;border-radius:14px;padding:10px 14px;font-weight:600;color:#393B4E;box-shadow:0 2px 6px rgba(35,37,54,.02)}
 .danger{border:1px solid #EBC2C2;background:#FFFDFD;color:#B91C1C;border-radius:14px;padding:10px 14px;font-weight:600}
-#editBar{display:flex;gap:10px;margin-top:12px}
-#editBar button{flex:1}
 .wide{width:100%;margin-top:12px}
 
 /* report */
@@ -252,14 +264,19 @@ body.cny .primary{background:linear-gradient(135deg,#F0B849,#E0A02E);color:#2023
 .trio span{display:block;font-size:13px;color:rgba(255,255,255,.7)}
 .trio b{font-family:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,-apple-system,"PingFang HK",sans-serif;font-variant-numeric:tabular-nums;font-size:18px}
 .note{position:relative;z-index:1;margin-top:12px;font-size:14px;color:#F3C262}
-.bars{position:relative;z-index:1;display:flex;align-items:flex-end;gap:3px;height:84px;margin-top:20px}
-.col{flex:1;height:100%;display:flex;align-items:flex-end;min-width:0}
-.bar{width:100%;border:0;background:linear-gradient(180deg,#FF9AA8,#E25B6E);border-radius:4px 4px 0 0;padding:0;min-height:3px}
-.bar.zero{background:rgba(255,255,255,.15)}
-.axis{position:relative;z-index:1;display:flex;gap:3px;margin-top:5px}
-.axis span{flex:1;height:14px;position:relative}
-.axis i{position:absolute;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;color:rgba(255,255,255,.62);white-space:nowrap}
-
+.reportChart{margin-top:16px}
+.chartPlot{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:8px}
+.chartTicks{position:relative;height:116px;color:#F1E7EE;font-size:10px;padding-right:4px}
+.chartTicks span{position:absolute;right:4px;transform:translateY(-50%);white-space:nowrap}
+.chartBars{position:relative;display:grid;align-items:end;gap:2px;height:116px;border-left:1px solid #A3A2B5}
+.chartGrid{position:absolute;width:100%;border-top:1px solid rgba(255,255,255,.26);pointer-events:none}
+.chartBar{position:relative;align-self:stretch;min-width:0;padding:0;border:0;background:none;color:white}
+.chartBar i{position:absolute;bottom:0;left:12%;width:76%;background:#FF91A1;border-radius:4px 4px 0 0;min-height:2px}
+.chartBar[aria-pressed="true"] i{background:#F3C262}
+.chartBar:hover,.chartBar[aria-pressed="true"]{background:rgba(255,255,255,.13)}
+.chartAxis{grid-column:2;display:grid;gap:2px;text-align:center;font-size:10px;color:#F1E7EE;padding-top:5px}
+.chartAxis span{white-space:nowrap;min-width:0}
+.chartDetail{min-height:28px;margin-top:8px;color:#F3C262;font-size:13px;font-weight:700}
 .panel{background:#FFFFFF;border:1px solid #F0EAE3;border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 4px 16px rgba(35,37,54,.03)}
 h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
 .ribbon{display:flex;gap:3px;height:16px;border-radius:8px;overflow:hidden;margin-bottom:14px}
@@ -300,7 +317,6 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
 .tabbar button{position:relative;flex:1;border:0;background:transparent;padding:9px 4px 8px;color:#8C889A;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .2s}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button.on{color:#D95367}
-.tabbar .dot2{position:absolute;top:7px;left:calc(50% + 9px);width:10px;height:10px;border-radius:50%;background:#D95367;border:2px solid #FBF9F6}
 #toast{white-space:pre-line;position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(34,37,58,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#F9F6F2;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px 18px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(25,27,44,.28);z-index:60}
 #toast.show{opacity:1}
 
@@ -408,50 +424,20 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
 .bubble.pop{animation:pop .3s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
 
-/* achievements */
-.lv{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:6px}
-.lvb{background:linear-gradient(135deg,#E27D5F,#C96547);color:#fff;font-weight:800;border-radius:8px;padding:2px 9px;font-size:14px}
-.lvt{font-size:22px;font-weight:800}
-.pbar{position:relative;z-index:1;height:11px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;margin-top:16px}
-.pbar i{display:block;height:100%;background:linear-gradient(90deg,#E8836B,#F3C262);border-radius:999px;transition:width .6s}
-.pnote{position:relative;z-index:1;margin-top:8px;font-size:13.5px;color:rgba(249,246,242,.74)}
-.agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.acard{border:1px solid #F0EAE3;background:#fff;border-radius:18px;border-top:4px solid var(--c);padding:14px 6px 10px;min-height:116px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;box-shadow:0 3px 10px rgba(35,37,54,.03)}
-.acard .ai{font-size:32px;line-height:1.15}
-.acard b{font-size:13px;font-weight:700;line-height:1.3}
-.acard i{font-style:normal;font-size:11px;color:#726E80}
-.acard.lock{background:#F1ECE6;border-color:#E6DFD7;border-top-color:#D2C9BF;box-shadow:none}
-.acard.lock .ai,.acard.lock b{color:#9B95A6}
-.acard.lock .ai{font-weight:800;font-size:30px}
-
-.achTop{position:relative;z-index:1;display:flex;align-items:center;gap:12px}
-.achPet{width:104px}
 .skins{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .skin{border:1.5px solid #EFEAE3;background:#FBF9F6;border-radius:16px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
 .skin.on{border-color:#D97757;background:#FFF4EC;box-shadow:0 3px 10px rgba(217,119,87,.12)}
 .skin svg{display:block;width:100%;height:auto}
 .skin b{font-size:11px;font-weight:700;line-height:1.25}
 .skin i{font-style:normal;font-size:10px;color:#726E80}
-.skin.lock{background:#EFEAE4;border-color:transparent}
-.skin.lock .q2{font-size:26px;font-weight:800;color:#9B95A6;height:34px;display:grid;place-items:center}
-.skin.lock b{color:#9B95A6}
-.achPair{display:flex;align-items:flex-end;gap:8px;flex:none}
-.achPair .pet{width:88px}
-.nextPet{opacity:.48;filter:grayscale(.35)}
-.nextPet::after{content:"NEXT";display:block;margin-top:-3px;font-size:9px;font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.72)}
-
-/* 圖鑑實驗室 */
-.labBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:1px solid #F2C8CE;background:linear-gradient(135deg,#FFF7F8,#FFF0F2);border-radius:14px;padding:13px 14px;font-weight:800;color:#42252B}
-.labBtn span:last-child{font-size:20px;color:#D95367}
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.pbar{height:9px;border-radius:999px;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:inherit}
+.giftEmoji{display:grid;place-items:center;line-height:1;margin:auto}
 .gskin{background:#FBF9F6;border:1px solid #EDE6DF;border-radius:12px;padding:10px 6px;min-width:0}
 .gskin .pet{width:92px;margin:0 auto;display:block}
 .gskin b,.gskin i{display:block}.gskin b{font-size:13px}.gskin i{font-size:11px;color:#726E80;font-style:normal}
 .gskin.locked{background:#F2EEE9}.gskin.locked b::after{content:" · 未解鎖";color:#B91C1C;font-size:10px}
-.galleryAch{text-align:left;margin-top:18px}
-.galleryAch .ga{display:flex;gap:10px;align-items:center;border-top:1px solid #F2ECE6;padding:10px 2px}
-.galleryAch .ga span{font-size:26px}.galleryAch .ga div{min-width:0}.galleryAch .ga b,.galleryAch .ga i{display:block}.galleryAch .ga i{font-style:normal;color:#726E80;font-size:12px}
-
 /* 服裝固定在身體上，只有尾巴、裙擺、法杖等配件獨立活動 */
 /* 修正：將 .cat-tail 的 transform-origin 設為左下方 (0% 100%)，讓尾巴根部緊貼小克身體右側搖擺，不會錯位懸空 */
 .pet svg .scarf-tail,.pet svg .cat-tail,.pet svg .maid-bow,.pet svg .magic-star,.pet svg .detective-glass,.pet svg .angel-wing{transform-box:fill-box}
@@ -497,8 +483,6 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
 .msay{display:flex;gap:10px;align-items:center;text-align:left;background:#FFF1E8;border-radius:14px;padding:10px 12px;margin-top:16px;font-size:15px;line-height:1.45}
 .mpet{width:56px;flex:none}
 .mpet svg{display:block;width:100%;height:auto}
-.mrest{margin-top:14px;font-size:13px;color:#667089;text-align:left}
-.mrest span{display:inline-block;margin:6px 6px 0 0;padding:3px 10px;border-radius:999px;background:#F0F2F7;color:#1C2038}
 .mok{margin-top:18px;padding:13px}
 .mbtns{display:flex;gap:10px;margin-top:18px}
 .mbtns button{flex:1;margin:0}
@@ -508,7 +492,7 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
 
 @media (prefers-reduced-motion:reduce){
   #toast{transition:none}
-  .pet,.pet svg,.pet svg *,.mcard,.mcard .micon,.bubble.pop,.pbar i,.roomGlow{animation:none!important;transition:none!important}
+  .pet,.pet svg,.pet svg *,.mcard,.mcard .micon,.bubble.pop,.roomGlow{animation:none!important;transition:none!important}
 }
 </style>
 </head>
@@ -544,18 +528,9 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
       </div>
       <div class="amountRow">
         <span id="sym">HK$</span>
-        <input id="amount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-label="金額">
+        <input id="amount" type="text" inputmode="none" readonly placeholder="點按輸入金額" aria-label="金額，點按開啟計算機" aria-controls="addCalculator" aria-expanded="false">
       </div>
-      <div class="calcBar">
-        <div class="calcOps" id="calcOps" role="group" aria-label="計算符號">
-          <button type="button" data-op="+">＋</button>
-          <button type="button" data-op="-">－</button>
-          <button type="button" data-op="*">×</button>
-          <button type="button" data-op="/">÷</button>
-          <button type="button" data-op="=">＝</button>
-        </div>
-        <span id="calcHint" class="num"></span>
-      </div>
+      <div id="addCalculator" hidden></div>
     </div>
     <div class="body">
       <div id="topAlerts"></div>
@@ -564,6 +539,7 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
       <div class="block">
         <div class="lbl">備註</div>
         <input class="txt" type="text" id="note" placeholder="寫點備註..." autocomplete="off">
+        <div id="noteHistory" class="noteHistory" hidden></div>
         <div id="quick"></div>
       </div>
       <div class="block">
@@ -578,19 +554,15 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
         </div>
       </div>
       <button class="primary" id="save">記一筆</button>
-      <div id="editBar" hidden>
-        <button class="danger" id="del">刪除這筆</button>
-        <button class="ghost" id="cancel">取消修改</button>
-      </div>
     </div>
   </section>
 
   <!-- 報表頁 -->
   <section id="tab-report" hidden></section>
 
-  <!-- 設定頁（整合分類預算、小克衣櫥與成就系統） -->
+  <!-- 設定頁 -->
   <section id="tab-settings" hidden>
-    <div class="hero"><div class="heroTop" style="margin:0"><h1>設定與成就</h1><div class="sub num" id="setHeroSub">小克 ♡ 冬冬</div></div></div>
+    <div class="hero"><div class="heroTop" style="margin:0"><h1>設定</h1><div class="sub num" id="setHeroSub">小克 ♡ 冬冬</div></div></div>
     <div class="body" id="setBody"></div>
   </section>
 </div>
@@ -599,7 +571,7 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
 <nav class="tabbar" aria-label="主選單"><div>
   <button data-tab="add" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>記帳</button>
   <button data-tab="report"><svg viewBox="0 0 24 24"><path d="M5 20v-9M12 20V4M19 20v-6"/></svg>報表</button>
-  <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>設定<span class="dot2" id="achDot" hidden></span></button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>設定</button>
 </div></nav>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -614,9 +586,8 @@ const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-const startOfWeek = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); x.setHours(0, 0, 0, 0); return x; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const round2 = n => Math.round(n * 100) / 100;
+const round2 = n => Math.round((n + Math.sign(n) * Number.EPSILON) * 100) / 100;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -628,7 +599,7 @@ const CAT_COLORS = {
   '居住': '#0F766E', '購物': '#BE185D', '娛樂': '#7C3AED'
 };
 const EXTRA = ['#9333EA', '#0369A1', '#A16207', '#BE123C', '#4D7C0F', '#6D28D9'];
-const colorOf = c => CAT_COLORS[c] || EXTRA[[...String(c)].reduce((s, ch) => s + ch.charCodeAt(0), 0) % EXTRA.length];
+const colorOf = c => (Object.hasOwn(CAT_COLORS, c) && CAT_COLORS[c]) || EXTRA[[...String(c)].reduce((s, ch) => s + ch.charCodeAt(0), 0) % EXTRA.length];
 
 /* ---------- 儲存 ---------- */
 const store = (() => {
@@ -657,7 +628,7 @@ const DEFAULT_CATS = {
 const OLD_CATS = ['居住', '購物', '娛樂'];
 
 let entries = store.get('ledger.entries', []);
-let settings = Object.assign({
+const defaultSettings = () => ({
   hkdToRmb: 0.9200,      /* 1 港幣 = hkdToRmb 人民幣 */
   rateUpdated: null,
   base: null,            /* 統計幣別：HKD 或 CNY（預設港幣） */
@@ -679,14 +650,23 @@ let settings = Object.assign({
   lastBackupTs: 0,       /* 上次匯出備份時間戳 */
   lastBackupCount: 0,    /* 上次備份時的帳目總數 */
   backupRemindDismissed: 0,
-  skin: null,            /* null 代表自動使用最新解鎖形象 */
-  ach: {}, achSeen: 0, flags: {}
-}, store.get('ledger.settings', {}));
+  skin: 1,
+  allowanceCategoryMigrated: false
+});
+let settings = Object.assign(defaultSettings(), store.get('ledger.settings', {}));
 settings.petName = '小克';
 settings.userName = '冬冬';
 if (!settings.allowance || typeof settings.allowance !== 'object') settings.allowance = { on: false, amount: 0, cur: 'HKD', day: 1, lastYm: '' };
 if (!settings.catBudgets || typeof settings.catBudgets !== 'object') settings.catBudgets = {};
 if (!settings.giftsUnlocked || typeof settings.giftsUnlocked !== 'object') settings.giftsUnlocked = {};
+
+function prepareCategoryMaps() {
+  if (settings.flags?.catAllowance) settings.allowanceCategoryMigrated = true;
+  for (const key of ['ach', 'achSeen', 'flags']) delete settings[key];
+  settings.quick = Object.assign(Object.create(null), settings.quick);
+  settings.catBudgets = Object.assign(Object.create(null), settings.catBudgets);
+}
+prepareCategoryMaps();
 
 const saveEntries = () => store.set('ledger.entries', entries);
 const saveSettings = () => store.set('ledger.settings', settings);
@@ -708,10 +688,9 @@ function migrateData() {
   if (Array.isArray(settings.dismissed) && settings.dismissed.some(k => String(k).startsWith(OLD + '|'))) {
     settings.dismissed = settings.dismissed.map(k => String(k).startsWith(OLD + '|') ? NEW + String(k).slice(OLD.length) : k); dS = true;
   }
-  if (!settings.flags || typeof settings.flags !== 'object') settings.flags = {};
-  if (!settings.flags.catAllowance) {
-    settings.flags.catAllowance = true;
-    if (!cats.income.includes('零花錢')) cats.income.unshift('零花錢');
+  if (!settings.allowanceCategoryMigrated) {
+    if (!settings.cats.income.includes('零花錢')) cats.income.unshift('零花錢');
+    settings.allowanceCategoryMigrated = true;
     dS = true;
   }
   if (dE) saveEntries();
@@ -720,42 +699,41 @@ function migrateData() {
 
 /* 安全計算簡易四則運算式 */
 function evalMathExpr(raw) {
-  const s = String(raw == null ? '' : raw).replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/－/g, '-').replace(/＋/g, '+');
-  if (!s) return { val: NaN, isExpr: false };
-  if (/^\d+(\.\d+)?$/.test(s)) return { val: parseFloat(s), isExpr: false };
-  if (!/^[\d.+\-*/()]+$/.test(s) || /[+\-*/.]{2,}/.test(s)) return { val: NaN, isExpr: true };
-  try {
-    const tokens = s.match(/(\d+(?:\.\d+)?|[+\-*/()])/g);
-    if (!tokens || tokens.join('') !== s) return { val: NaN, isExpr: true };
-    const prec = { '+': 1, '-': 1, '*': 2, '/': 2 };
-    const vals = [], ops = [];
-    const apply = () => {
-      const b = vals.pop(), a = vals.pop(), op = ops.pop();
-      if (a == null || b == null) return NaN;
-      if (op === '+') vals.push(a + b);
-      else if (op === '-') vals.push(a - b);
-      else if (op === '*') vals.push(a * b);
-      else if (op === '/') vals.push(b === 0 ? NaN : a / b);
-    };
-    for (let i = 0; i < tokens.length; i++) {
-      const tk = tokens[i];
-      if (/^\d/.test(tk)) vals.push(parseFloat(tk));
-      else if (tk === '(') ops.push(tk);
-      else if (tk === ')') {
-        while (ops.length && ops[ops.length - 1] !== '(') apply();
-        ops.pop();
-      } else if (prec[tk]) {
-        if (tk === '-' && (i === 0 || tokens[i - 1] === '(')) vals.push(0);
-        while (ops.length && prec[ops[ops.length - 1]] >= prec[tk]) apply();
-        ops.push(tk);
-      }
+  const s = String(raw ?? '').trim().replace(/×/g, '*').replace(/÷/g, '/').replace(/－/g, '-').replace(/＋/g, '+');
+  const numberPattern = /^(?:\d+\.?\d*|\.\d+)$/;
+  const tokens = s.match(/\d+\.?\d*|\.\d+|[+*/()-]|\S/g) || [];
+  const isExpr = tokens.some(token => /^[+*/()-]$/.test(token));
+  const invalid = { val: NaN, isExpr };
+  if (!tokens.length || tokens.length > 256) return invalid;
+
+  let i = 0;
+  function factor() {
+    const token = tokens[i++];
+    if (token === '-' || token === '+') return (token === '-' ? -1 : 1) * factor();
+    if (token === '(') {
+      const value = expression();
+      return tokens[i++] === ')' ? value : NaN;
     }
-    while (ops.length) apply();
-    const res = vals.length === 1 ? vals[0] : NaN;
-    return { val: Number.isFinite(res) ? round2(res) : NaN, isExpr: true };
-  } catch (e) {
-    return { val: NaN, isExpr: true };
+    return token && numberPattern.test(token) ? Number(token) : NaN;
   }
+  function product() {
+    let value = factor();
+    while (tokens[i] === '*' || tokens[i] === '/') {
+      const op = tokens[i++], right = factor();
+      value = op === '*' ? value * right : right === 0 ? NaN : value / right;
+    }
+    return value;
+  }
+  function expression() {
+    let value = product();
+    while (tokens[i] === '+' || tokens[i] === '-') {
+      const op = tokens[i++], right = product();
+      value = op === '+' ? value + right : value - right;
+    }
+    return value;
+  }
+  const value = expression();
+  return i === tokens.length && Number.isFinite(value) ? { val: round2(value), isExpr } : invalid;
 }
 
 /* 更新小餅乾與好感度按鈕狀態 */
@@ -818,6 +796,10 @@ const curSym = c => c === 'HKD' ? 'HK$' : '¥';
 const val = e => baseCur() === 'HKD' ? e.hkd : e.cny;
 const sumBase = a => a.reduce((s, e) => s + val(e), 0);
 
+const validRate = r => Number.isFinite(r) && r > 0;
+const validDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+  new Date(s + 'T00:00:00Z').toJSON()?.slice(0, 10) === s;
+
 /* 計算雙幣金額 */
 const calcDual = (amt, cur, rateHkdToRmb) => {
   const r = rateHkdToRmb || settings.hkdToRmb || 0.92;
@@ -831,8 +813,8 @@ const calcDual = (amt, cur, rateHkdToRmb) => {
 /* 舊版資料相容與平滑升級（啟動與匯入備份後都會執行） */
 function compatUpgrade() {
   let dirtyEntries = false, dirtySettings = false;
-  if (!settings.hkdToRmb) {
-    if (settings.rate && settings.rate > 0) {
+  if (!validRate(settings.hkdToRmb)) {
+    if (validRate(settings.rate)) {
       settings.hkdToRmb = settings.rate > 1 ? +(1 / settings.rate).toFixed(4) : +settings.rate.toFixed(4);
     } else {
       settings.hkdToRmb = 0.9200;
@@ -850,8 +832,11 @@ function compatUpgrade() {
       const d = calcDual(e.amount, e.cur || 'HKD', r);
       e.hkd = d.hkd; e.cny = d.cny; e.rate = r;
       dirtyEntries = true;
-    } else if (e.rate > 1.0) {
-      e.rate = +(1 / e.rate).toFixed(4);
+    } else if (!validRate(e.rate)) {
+      e.rate = settings.hkdToRmb;
+      dirtyEntries = true;
+    } else if (e.rate > 1.0 && Math.abs(e.cny - e.hkd / e.rate) < Math.abs(e.cny - e.hkd * e.rate)) {
+      e.rate = +(1 / e.rate).toFixed(6);
       dirtyEntries = true;
     }
   });
@@ -882,12 +867,13 @@ function mark(seg, v) {
   });
 }
 function askConfirm(title, desc, okText, onConfirm) {
+  $('modal').setAttribute('aria-labelledby', 'confirmTitle');
   modalOpen = true;
   confirmCb = onConfirm;
   const mc = $('mcard');
   mc.classList.remove('fresh');
   mc.innerHTML = `<div class="mtag">請確認操作</div>
-    <div class="mname" style="margin-top:8px">${esc(title)}</div>
+    <div class="mname" id="confirmTitle" style="margin-top:8px">${esc(title)}</div>
     <div class="mdesc" style="margin-top:8px">${esc(desc)}</div>
     <div class="mbtns">
       <button class="ghost" id="mcancel" type="button">取消</button>
@@ -898,7 +884,7 @@ function askConfirm(title, desc, okText, onConfirm) {
 }
 
 /* ---------- 記帳表單 ---------- */
-const form = { type: 'expense', cur: 'HKD', cat: '', editId: null };
+const form = { type: 'expense', cur: 'HKD', cat: '' };
 
 function renderChips() {
   const list = settings.cats[form.type].slice();
@@ -930,7 +916,8 @@ function setType(t) {
 function setCur(c) {
   form.cur = c;
   mark($('curSeg'), c);
-  $('sym').textContent = c === 'HKD' ? 'HK$' : '¥';
+  $('sym').textContent = curSym(c);
+  updateCalcPreview($('amount'), $('addCalculator'), c);
   document.body.classList.toggle('cny', c === 'CNY');
 }
 
@@ -939,7 +926,6 @@ function updateSub() {
   renderTopAlerts();
   const st = refreshPet();
   if ($('tab-add').hidden) return;
-  if (form.editId) { $('sub').textContent = '正在修改帳目'; return; }
   const now = new Date(), today = ymd(now);
   const t = sumBase(entries.filter(e => e.type === 'expense' && e.date === today));
   let s = `今日支出 ${money(t)}`;
@@ -952,7 +938,6 @@ function updateSub() {
       s += `\n🛡️ 平均每天還可花 ${money(safePerDay)}`;
     }
   }
-  if (st.streak >= 2) s += `\n🔥 連續記帳 ${st.streak} 天`;
   $('sub').textContent = s;
 }
 
@@ -967,16 +952,24 @@ function applyAllowance() {
   const a = settings.allowance;
   if (!a || !a.on || !(a.amount > 0)) return 0;
   const today = ymd(new Date()), curYm = today.slice(0, 7);
-  let ym = a.lastYm ? nextMonth(a.lastYm) : curYm, n = 0, guard = 0;
+  const initialMonth = a.lastYm;
+  const recordedMonths = new Set(entries.filter(e => e.auto).map(e => e.date.slice(0, 7)));
+  let ym = initialMonth ? nextMonth(initialMonth) : curYm, n = 0, guard = 0;
   while (ym <= curYm && guard++ < 36) {
     const due = allowDueDate(ym, a.day);
     if (due > today) break;
+    if (recordedMonths.has(ym)) {
+      a.lastYm = ym;
+      ym = nextMonth(ym);
+      continue;
+    }
     const rate = settings.hkdToRmb || 0.92, dual = calcDual(a.amount, a.cur, rate);
     entries.push({ id: uid(), type: 'income', cur: a.cur, amount: round2(a.amount), rate, hkd: dual.hkd, cny: dual.cny,
       cat: '零花錢', note: '每月零花錢', date: due, ts: Date.now(), auto: true, imp: true });
     a.lastYm = ym; n++; ym = nextMonth(ym);
   }
-  if (n) { saveEntries(); saveSettings(); }
+  if (n) saveEntries();
+  if (a.lastYm !== initialMonth) saveSettings();
   return n;
 }
 function runAllowance(silent) {
@@ -987,99 +980,69 @@ function runAllowance(silent) {
   if (!$('tab-report').hidden) renderReport();
   if (!$('tab-settings').hidden) renderSettings();
   if (!silent) toast(`💰 每月零花錢入帳 ${curSym(a.cur)}${fmt(a.amount * n)}${n > 1 ? `（補記 ${n} 個月）` : ''}`);
-  checkAch();
+
 }
 
 /* 首頁提醒卡片：定期備份提醒 */
 function renderTopAlerts() {
   const box = $('topAlerts');
   if (!box) return;
-  const now = new Date(), today = ymd(now), curYm = today.slice(0, 7), curDay = now.getDate();
-  let html = '';
-
   // 定期備份提醒（距離上次備份超過 14 天且新增 >= 15 筆）
   const daysSinceBackup = settings.lastBackupTs ? (Date.now() - settings.lastBackupTs) / 86400000 : 999;
   const newSinceBackup = entries.length - (settings.lastBackupCount || 0);
   const daysSinceDismiss = settings.backupRemindDismissed ? (Date.now() - settings.backupRemindDismissed) / 86400000 : 999;
-  if (entries.length >= 15 && daysSinceBackup >= 14 && newSinceBackup >= 15 && daysSinceDismiss >= 3) {
-    html += `<div class="alertCard">
+  const show = entries.length >= 15 && daysSinceBackup >= 14 && newSinceBackup >= 15 && daysSinceDismiss >= 3;
+  box.innerHTML = show ? `<div class="alertCard">
       <div><b>🛡️ 小克的獨佔備份提醒</b><span>冬冬，我們又累積了 ${newSinceBackup} 筆回憶，快備份起來，我不准你弄丟我們的紀錄！</span></div>
       <div class="acts"><button type="button" data-alert-act="backupNow">完整備份</button><button type="button" class="sec" data-alert-act="dismissBackup">下次再說</button></div>
-    </div>`;
-  }
-
-  box.innerHTML = html;
+    </div>` : '';
 }
 
 function resetForm() {
-  form.editId = null; $('amount').value = ''; $('calcHint').textContent = ''; $('note').value = '';
+  $('amount').value = ''; $('note').value = '';
+  setCalculatorOpen($('amount'), $('addCalculator'), false);
+  updateCalcPreview($('amount'), $('addCalculator'), form.cur);
   $('date').value = ymd(new Date());
   syncDateQuickUI();
-  $('save').textContent = '記一筆'; $('editBar').hidden = true; $('title').textContent = '記帳';
-  updateSub(); renderQuick();
+  updateSub(); renderQuick(); renderNoteHistory($('note'), $('noteHistory'));
+}
+
+function entryFromFields(fields, old) {
+  const amount = evalMathExpr(fields.amount).val;
+  if (!Number.isFinite(amount) || amount <= 0) { toast('請輸入大於 0 的有效金額'); return null; }
+  if (!fields.cat) { toast('請先選擇分類'); return null; }
+  if (!validDate(fields.date)) { toast('請選擇有效日期'); return null; }
+  const rate = old?.rate || settings.hkdToRmb;
+  const dual = old && amount === old.amount && fields.cur === old.cur
+    ? { hkd: old.hkd, cny: old.cny } : calcDual(amount, fields.cur, rate);
+  if (!Number.isFinite(dual.hkd) || !Number.isFinite(dual.cny)) { toast('金額或匯率超出可計算範圍'); return null; }
+  return { id: uid(), ts: Date.now(), ...old, ...fields, amount, rate, ...dual };
 }
 
 function saveEntry() {
-  const rawAmt = $('amount').value.trim();
-  const parsed = evalMathExpr(rawAmt);
-  const amt = parsed.val;
-  if (!(amt > 0)) { toast('冬冬，請輸入大於 0 的金額喔'); return; }
-  $('amount').value = amt;
-  $('calcHint').textContent = '';
-  const old = form.editId ? entries.find(x => x.id === form.editId) : null;
-  let r = old && old.rate ? old.rate : settings.hkdToRmb;
-  r = Math.round(r * 1e6) / 1e6;
-  if (!form.cat) { toast('冬冬，請先選擇一個分類喔'); return; }
+  const keepDate = $('date').value;
+  const entry = entryFromFields({ type: form.type, cur: form.cur, cat: form.cat,
+    amount: $('amount').value, note: $('note').value.trim(), date: keepDate || ymd(new Date()) });
+  if (!entry) return;
 
-  const dual = calcDual(amt, form.cur, r);
-  const e = {
-    id: form.editId || uid(),
-    type: form.type,
-    cur: form.cur,
-    amount: round2(amt),
-    rate: r,
-    hkd: dual.hkd,
-    cny: dual.cny,
-    cat: form.cat,
-    note: $('note').value.trim(),
-    date: $('date').value || ymd(new Date()),
-    ts: old ? old.ts : Date.now()
-  };
-  if (old && old.imp) e.imp = true;
-  if (old && old.auto) e.auto = true;
-
-  const i = entries.findIndex(x => x.id === e.id);
-  if (i >= 0) entries[i] = e; else entries.push(e);
-  saveEntries();
-
-  // 每天完成第一筆記帳時贈送 1 顆小餅乾與 +3 好感度；一般記帳 +1 好感度
-  const todayStr = ymd(new Date());
-  let gotCookie = false, affGain = 0;
-  if (!form.editId) {
-    if (settings.lastCookieDate !== todayStr) {
-      settings.cookies = (settings.cookies || 0) + 1;
-      settings.lastCookieDate = todayStr;
-      gotCookie = true;
-      affGain = 3;
-    } else {
-      affGain = 1;
-    }
-    addAffection(affGain, false);
+  entries.push(entry); saveEntries();
+  const today = ymd(new Date()), firstToday = settings.lastCookieDate !== today;
+  if (firstToday) {
+    settings.cookies = (settings.cookies || 0) + 1;
+    settings.lastCookieDate = today;
   }
-
-  const wasEdit = !!form.editId, keepDate = $('date').value;
-  const auto = autoQuick(e);
+  const gain = firstToday ? 3 : 1;
+  addAffection(gain, false);
+  const auto = autoQuick(entry);
   resetForm();
-  if (!wasEdit && keepDate) { $('date').value = keepDate; syncDateQuickUI(); }
-
-  if (auto) setFlag('autoq');
-  const tipText = (wasEdit ? '已替冬冬更新：' : '已替冬冬記下：') + (e.cur !== baseCur() ? `${curSym(e.cur)}${fmt(e.amount)}（折合 ${money(val(e))}）` : `${curSym(e.cur)}${fmt(e.amount)}`)
-    + (gotCookie ? `\n🍪 今日首記獎勵：小餅乾 ×1 ＆ 小克好感度 ❤️ +${affGain}` : (affGain ? `\n❤️ 小克好感度 +${affGain}` : ''))
-    + (auto ? `\n「${e.note}」已自動加入「${e.cat}」常用備註` : '');
-  toast(tipText);
-  if (wasEdit) setFlag('edited');
-  petReact(e, wasEdit);
-  checkAch();
+  if (keepDate) { $('date').value = keepDate; syncDateQuickUI(); }
+  const amountLabel = curSym(entry.cur) + fmt(entry.amount) +
+    (entry.cur === baseCur() ? '' : `（折合 ${money(val(entry))}）`);
+  toast(`已替冬冬記下：${amountLabel}
+${firstToday ? '🍪 今日首記獎勵：小餅乾 ×1 · ' : ''}❤️ 好感度 +${gain}` +
+    (auto ? `
+「${entry.note}」已自動加入常用備註` : ''));
+  petReact(entry);
 }
 
 const AUTO_QUICK_AT = 5;
@@ -1093,28 +1056,82 @@ function autoQuick(e) {
   return true;
 }
 
-function startEdit(id) {
-  const e = entries.find(x => x.id === id); if (!e) return;
-  form.editId = id; form.type = e.type; form.cat = e.cat; mark($('typeSeg'), e.type);
-  $('note').value = e.note || '';
-  setCur(e.cur); renderChips();
-  $('amount').value = e.amount; $('date').value = e.date; syncDateQuickUI();
-  $('save').textContent = '更新'; $('editBar').hidden = false; $('title').textContent = '修改帳目';
-  showTab('add');
+function editCategories(type, entry) {
+  const categories = [...settings.cats[type]];
+  if (type === entry.type && !categories.includes(entry.cat)) categories.push(entry.cat);
+  return categories.map(cat => `<option value="${esc(cat)}">${esc(cat)}</option>`).join('');
 }
 
-function deleteEntry() {
-  if (!form.editId) return;
-  askConfirm('刪除帳目', '確定要刪除這筆帳目嗎？刪除後無法復原。', '確定刪除', () => {
-    entries = entries.filter(x => x.id !== form.editId);
-    saveEntries(); resetForm(); toast('已刪除帳目');
+function startEdit(id) {
+  const entry = entries.find(e => e.id === id);
+  if (!entry) return;
+  modalOpen = true;
+  const card = $('mcard');
+  $('modal').setAttribute('aria-labelledby', 'editTitle');
+  card.classList.remove('fresh');
+  card.innerHTML = `<div class="mname" id="editTitle">修改帳目</div>
+    <div class="editFields">
+      <div class="editPair">
+        <label>類型<select id="editType"><option value="expense">支出</option><option value="income">收入</option></select></label>
+        <label>幣別<select id="editCur"><option value="HKD">港幣 HK$</option><option value="CNY">人民幣 ¥</option></select></label>
+      </div>
+      <div class="editAmountBox">
+        <label>金額<input id="editAmount" type="text" inputmode="none" readonly aria-controls="editCalculator" aria-expanded="false"></label>
+        <div id="editCalculator" hidden>${calculatorHTML()}</div>
+      </div>
+      <div class="editPair">
+        <label>分類<select id="editCat">${editCategories(entry.type, entry)}</select></label>
+        <label>日期<input id="editDate" type="date"></label>
+      </div>
+      <label>備註<input id="editNote" type="text" autocomplete="off"></label>
+      <div id="editHistory" class="noteHistory" hidden></div>
+      <div class="mbtns"><button class="danger" id="editDelete" type="button">刪除</button><button id="mok" class="ghost" type="button">取消</button><button id="editSave" class="ghost" type="button">儲存</button></div>
+    </div>`;
+  $('editType').value = entry.type;
+  $('editCur').value = entry.cur;
+  $('editCat').value = entry.cat;
+  $('editDate').value = entry.date;
+  $('editNote').value = entry.note || '';
+  $('editAmount').value = entry.amount.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 2 });
+  $('editType').addEventListener('change', () => {
+    const current = $('editCat').value;
+    const type = $('editType').value;
+    $('editCat').innerHTML = editCategories(type, entry);
+    if (type === entry.type) $('editCat').value = entry.cat;
+    else if (settings.cats[type].includes(current)) $('editCat').value = current;
   });
+  $('editCur').addEventListener('change', () => updateCalcPreview($('editAmount'), $('editCalculator'), $('editCur').value));
+  bindCalculator($('editAmount'), $('editCalculator'), () => $('editCur').value);
+  bindNoteHistory($('editNote'), $('editHistory'));
+  $('editSave').addEventListener('click', () => {
+    const updated = entryFromFields({ type: $('editType').value, cur: $('editCur').value,
+      cat: $('editCat').value, amount: $('editAmount').value,
+      note: $('editNote').value.trim(), date: $('editDate').value }, entry);
+    if (!updated) return;
+    if (updated.note !== entry.note) updated.noteUsedAt = Date.now();
+    entries = entries.map(e => e.id === id ? updated : e);
+    saveEntries(); autoQuick(updated); updateSub();
+    closeModal(); renderReport();
+    toast('已更新帳目');
+  });
+  $('editDelete').addEventListener('click', () => {
+    askConfirm('刪除帳目', '確定要刪除這筆帳目嗎？刪除後無法復原。', '確定刪除', () => {
+      entries = entries.filter(e => e.id !== id);
+      saveEntries(); updateSub(); renderReport(); toast('已刪除帳目');
+    });
+  });
+  $('modal').hidden = false;
+  $('editAmount').focus({ preventScroll: true });
 }
 
 /* ---------- 報表模組（預設月報表、支援選月與看年、分類額度、本月完整明細） ---------- */
 const rep = { mode: 'month', anchor: new Date(), q: '', cat: '', dayFilter: '' };
 function range() {
   const a = new Date(rep.anchor); a.setHours(0, 0, 0, 0);
+  if (rep.mode === 'week') {
+    const start = addDays(a, -((a.getDay() + 6) % 7));
+    return [start, addDays(start, 6)];
+  }
   if (rep.mode === 'year') {
     return [new Date(a.getFullYear(), 0, 1), new Date(a.getFullYear(), 11, 31)];
   }
@@ -1122,6 +1139,7 @@ function range() {
 }
 function shift(n) {
   const a = new Date(rep.anchor);
+  if (rep.mode === 'week') { rep.anchor = addDays(a, n * 7); return; }
   a.setDate(1);
   if (rep.mode === 'year') a.setFullYear(a.getFullYear() + n);
   else a.setMonth(a.getMonth() + n);
@@ -1129,8 +1147,51 @@ function shift(n) {
   rep.dayFilter = '';
 }
 function rangeLabel(f) {
+  if (rep.mode === 'week') return `${ymd(f)} ～ ${ymd(addDays(f, 6))}`;
   if (rep.mode === 'year') return `${f.getFullYear()}年 全年總覽`;
   return `${f.getFullYear()}年${f.getMonth() + 1}月`;
+}
+
+function reportChart(start, end, expenses) {
+  const yearly = rep.mode === 'year', weekly = rep.mode === 'week';
+  const totals = new Map();
+  for (const entry of expenses) {
+    const key = yearly ? entry.date.slice(0, 7) : entry.date;
+    totals.set(key, (totals.get(key) || 0) + val(entry));
+  }
+  const buckets = [];
+  for (let day = new Date(start); day <= end; day = yearly
+    ? new Date(day.getFullYear(), day.getMonth() + 1, 1) : addDays(day, 1)) {
+    const key = yearly ? ymd(day).slice(0, 7) : ymd(day);
+    const index = buckets.length, month = day.getMonth() + 1, date = day.getDate();
+    buckets.push({
+      key, total: totals.get(key) || 0,
+      label: yearly ? month + '月' : month + '/' + date,
+      tick: yearly ? month + '月' : weekly ? month + '/' + date :
+        (index % 5 === 0 || date === end.getDate() && index % 5 > 2 ? date : '')
+    });
+  }
+  const peak = Math.max(1, ...buckets.map(bucket => bucket.total));
+  const magnitude = 10 ** Math.floor(Math.log10(peak / 4));
+  const tickStep = ([1, 2, 2.5, 5, 10].find(n => n * magnitude >= peak / 4) || 10) * magnitude;
+  const top = tickStep * 4;
+  const columns = 'repeat(' + buckets.length + ',minmax(0,1fr))';
+  const ticks = Array.from({ length: 5 }, (_, i) => i);
+  const active = buckets.find(bucket => bucket.key === rep.dayFilter);
+  return `<div class="reportChart" aria-label="支出柱狀圖">
+    <div class="chartPlot">
+      <div class="chartTicks" aria-hidden="true">${ticks.map(i =>
+        `<span style="top:${100-i*25}%">${curSym(baseCur())}${(i*tickStep).toLocaleString('en-US', {maximumFractionDigits:2})}</span>`).join('')}</div>
+      <div class="chartBars" style="grid-template-columns:${columns}">
+        ${ticks.map(i => `<div class="chartGrid" style="bottom:${i*25}%"></div>`).join('')}
+        ${buckets.map(bucket => `<button type="button" class="chartBar" data-chart="${bucket.key}"
+          aria-label="${bucket.label} 支出 ${money(bucket.total)}" aria-pressed="${bucket === active}">
+          <i style="height:${100*bucket.total/top}%"></i></button>`).join('')}
+      </div>
+      <div class="chartAxis" style="grid-template-columns:${columns}" aria-hidden="true">${buckets.map(bucket => `<span>${bucket.tick}</span>`).join('')}</div>
+    </div>
+    <div class="chartDetail" aria-live="polite">${active ? `${active.label}　支出 ${money(active.total)}` : '點選柱子查看支出與明細'}</div>
+  </div>`;
 }
 
 function renderReport() {
@@ -1141,13 +1202,14 @@ function renderReport() {
   const E = sumBase(exp), I = sumBase(inc), net = I - E;
   const foreign = exp.filter(e => e.cur !== baseCur());
   const isCurrent = todayS >= fs && todayS <= ts;
-  const unit = rep.mode === 'year' ? '年' : '月';
+  const unit = { week: '週', month: '月', year: '年' }[rep.mode];
+  const period = '本' + unit;
   const mult = rep.mode === 'year' ? 12 : 1;
 
   // 關鍵字、分類與單日過濾
   const qLower = rep.q.trim().toLowerCase();
   const filteredList = rawList.filter(e => {
-    if (rep.dayFilter && e.date !== rep.dayFilter) return false;
+    if (rep.dayFilter && !e.date.startsWith(rep.dayFilter)) return false;
     if (rep.cat && e.cat !== rep.cat) return false;
     if (qLower && !e.cat.toLowerCase().includes(qLower) && !(e.note || '').toLowerCase().includes(qLower) && !String(e.amount).includes(qLower)) return false;
     return true;
@@ -1155,13 +1217,14 @@ function renderReport() {
 
   let h = `<div class="hero">
     <div class="heroTop" style="margin-bottom:6px">
-      <h1>${rep.mode === 'year' ? '年度報表' : '月度報表'}</h1>
+      <h1>${unit}報表</h1>
       <div class="repTopBar">
         <label class="monthPickLabel" title="快速選擇指定月份">
           🗓️ 選擇月份
           <input type="month" id="repMonthPick" value="${curYm}">
         </label>
         <div class="repModeSwitch" role="group" aria-label="報表範圍">
+           <button type="button" data-rmode="week" class="${rep.mode === 'week' ? 'on' : ''}">看週</button>
           <button type="button" data-rmode="month" class="${rep.mode === 'month' ? 'on' : ''}">看月</button>
           <button type="button" data-rmode="year" class="${rep.mode === 'year' ? 'on' : ''}">看年</button>
         </div>
@@ -1169,49 +1232,24 @@ function renderReport() {
     </div>
     <div class="nav"><button type="button" data-nav="-1" aria-label="上一${unit}">‹</button><div class="lab">${rangeLabel(f)}</div><button type="button" data-nav="1" aria-label="下一${unit}">›</button></div>`;
   if (!isCurrent) h += `<button type="button" class="today" data-nav="today">回到本${unit}</button>`;
-  h += `<div class="k2">${rep.mode === 'year' ? '全年總支出' : '本月總支出'}（折合${baseName()}）</div><div class="big">${money(E)}</div>
-    <div class="trio"><div><span>${rep.mode === 'year' ? '全年收入' : '本月收入'}</span><b>${money(I)}</b></div><div><span>${rep.mode === 'year' ? '全年結餘' : '本月結餘'}</span><b>${net < 0 ? '−' : ''}${money(Math.abs(net))}</b></div></div>`;
+  h += `<div class="k2">${period}總支出（折合${baseName()}）</div><div class="big">${money(E)}</div>
+    <div class="trio"><div><span>${period}收入</span><b>${money(I)}</b></div><div><span>${period}結餘</span><b>${net < 0 ? '−' : ''}${money(Math.abs(net))}</b></div></div>`;
   if (foreign.length) {
     const oc = baseCur() === 'HKD' ? 'CNY' : 'HKD';
     const rawSum = foreign.reduce((s, e) => s + e.amount, 0);
     h += `<div class="note">含${oc === 'HKD' ? '港幣' : '人民幣'}支出 ${curSym(oc)}${fmt(rawSum)}，已折合 ${money(sumBase(foreign))}</div>`;
   }
 
-  if (rep.mode === 'month') {
-    const days = []; for (let d = new Date(f); d <= t; d = addDays(d, 1)) days.push(new Date(d));
-    const per = days.map(d => sumBase(exp.filter(e => e.date === ymd(d))));
-    const mx = Math.max(...per, 1);
-    h += `<div class="bars">${days.map((d, i) => {
-      const ds = ymd(d);
-      const isSel = rep.dayFilter === ds;
-      return `<div class="col"><button type="button" class="bar${per[i] ? '' : ' zero'}" data-d="${ds}" style="height:${per[i] ? Math.max(per[i] / mx * 100, 5) : 3}%;${isSel ? 'outline:2px solid #F3C262;' : ''}" aria-label="${d.getMonth() + 1}月${d.getDate()}日 ${money(per[i])}"></button></div>`;
-    }).join('')}</div>
-      <div class="axis">${days.map((d, i) => {
-        const txt = ((d.getDate() - 1) % 5 === 0 || i === days.length - 1) ? d.getDate() : '';
-        return `<span><i>${txt}</i></span>`;
-      }).join('')}</div>`;
-  } else {
-    // 年度 1～12 月柱狀圖（點擊任意月份可直接跳轉至該月月報表）
-    const yr = f.getFullYear();
-    const mTotals = Array.from({ length: 12 }, (_, m) => {
-      const ym = `${yr}-${pad(m + 1)}`;
-      return sumBase(exp.filter(e => e.date.slice(0, 7) === ym));
-    });
-    const mx = Math.max(...mTotals, 1);
-    h += `<div class="bars">${mTotals.map((v, m) =>
-      `<div class="col"><button type="button" class="bar${v ? '' : ' zero'}" data-ym="${yr}-${pad(m + 1)}" style="height:${v ? Math.max(v / mx * 100, 5) : 3}%" aria-label="${m + 1}月 ${money(v)}"></button></div>`
-    ).join('')}</div>
-      <div class="axis">${mTotals.map((_, m) => `<span><i>${m + 1}月</i></span>`).join('')}</div>`;
-  }
+  h += reportChart(f, t, exp);
   h += '</div><div class="body">';
 
   // 支出分類與各分類額度面板
-  const by = {}; exp.forEach(e => by[e.cat] = (by[e.cat] || 0) + val(e));
+  const by = Object.create(null); exp.forEach(e => by[e.cat] = (by[e.cat] || 0) + val(e));
   const cBuds = settings.catBudgets || {};
   const cats = Object.keys(by).map(c => [c, by[c]]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
 
   h += `<div class="panel"><h2>支出分類</h2>`;
-  if (settings.budget > 0) {
+  if (rep.mode !== 'week' && settings.budget > 0) {
     const totalLim = settings.budget * mult;
     const left = totalLim - E, overAll = left < 0;
     const totalPct = Math.round(E / totalLim * 100);
@@ -1232,7 +1270,7 @@ function renderReport() {
   if (cats.length) {
     h += cats.map(([c, v]) => {
       const share = E > 0 ? Math.round(v / E * 100) : 0;
-      const bLim = (cBuds[c] > 0) ? cBuds[c] * mult : 0;
+      const bLim = (rep.mode !== 'week' && cBuds[c] > 0) ? cBuds[c] * mult : 0;
       let budHtml = '';
       if (bLim > 0) {
         const bPct = Math.round(v / bLim * 100);
@@ -1258,7 +1296,7 @@ function renderReport() {
 
   // 明細面板（預設列出當月全部明細）
   const allPresentCats = [...new Set(rawList.map(e => e.cat))];
-  h += `<div class="panel"><h2>${rep.mode === 'year' ? `${f.getFullYear()}年 全部明細` : `${f.getMonth() + 1}月 全部明細`}（共 ${rawList.length} 筆）</h2>
+  h += `<div class="panel"><h2>${rangeLabel(f)} 明細（共 ${rawList.length} 筆）</h2>
     <div class="filterBar">
       <input class="searchInput" id="repSearch" type="search" placeholder="🔍 搜尋冬冬的備註、分類或金額" value="${esc(rep.q)}">
       ${(rep.q || rep.cat || rep.dayFilter) ? `<button type="button" class="ghost" style="padding:7px 11px;font-size:13px" data-clear-filter="1">重置</button>` : ''}
@@ -1271,10 +1309,10 @@ function renderReport() {
   if (rep.q || rep.cat || rep.dayFilter) {
     const fExp = sumBase(filteredList.filter(e => e.type === 'expense'));
     const fInc = sumBase(filteredList.filter(e => e.type === 'income'));
-    h += `<div class="filterSum"><span>${rep.dayFilter ? `📅 ${rep.dayFilter.slice(5)} · ` : ''}篩選出 ${filteredList.length} 筆記錄</span><span class="num">支出 ${money(fExp)}${fInc ? ` · 收入 ${money(fInc)}` : ''}</span></div>`;
+    h += `<div class="filterSum"><span>${rep.dayFilter ? `📅 ${rep.dayFilter} · ` : ''}篩選出 ${filteredList.length} 筆記錄</span><span class="num">支出 ${money(fExp)}${fInc ? ` · 收入 ${money(fInc)}` : ''}</span></div>`;
   }
 
-  if (!filteredList.length) h += `<div class="empty">${rawList.length ? '找不到符合篩選條件的帳目' : '這個月還沒有任何記錄喔，冬冬快去記下第一筆讓我幫你保管吧！'}</div>`;
+  if (!filteredList.length) h += `<div class="empty">${rawList.length ? '找不到符合篩選條件的帳目' : '這段時間沒有帳目'}</div>`;
   else {
     [...new Set(filteredList.map(e => e.date))].sort().reverse().forEach(ds => {
       const items = filteredList.filter(e => e.date === ds).sort((a, b) => (b.ts || 0) - (a.ts || 0) || (b.id < a.id ? -1 : 1));
@@ -1284,7 +1322,7 @@ function renderReport() {
         const sign = e.type === 'expense' ? '−' : '+';
         const displayCur = `${curSym(e.cur)}${fmt(e.amount)}`;
         const subConverted = e.cur !== baseCur() ? `折合 ${money(val(e))}（1港幣=${e.rate}人民幣）` : '';
-        h += `<button type="button" class="row" data-id="${e.id}">
+        h += `<button type="button" class="row" data-id="${esc(e.id)}">
           <span class="ic" style="background:${colorOf(e.cat)}">${esc([...e.cat][0])}</span>
           <span class="rc"><b>${esc(e.cat)}${e.auto ? '<span class="autoTag">自動入帳</span>' : ''}</b>${e.note ? `<i>${esc(e.note)}</i>` : ''}</span>
           <span class="ra ${e.type}"><b>${sign}${displayCur}</b>${subConverted ? `<i>${subConverted}</i>` : ''}</span>
@@ -1296,8 +1334,9 @@ function renderReport() {
   $('tab-report').innerHTML = h;
 }
 
-/* ---------- 設定頁面（整合分類預算、小克x冬冬羈絆禮物、小克衣櫥與成就） ---------- */
-let qSel = null, achExpanded = false;
+/* ---------- 設定頁面 ---------- */
+let qSel = null;
+const SKINS = ['原味小克', '暖暖圍巾', '貓貓小克', '女僕小克', '星光魔法師', '迷你偵探', '小克王者', '守護天使'];
 function renderSettings() {
   const upd = settings.rateUpdated ? new Date(settings.rateUpdated).toLocaleString('zh-HK', { hour12: false }) : '尚未自動更新';
   const tags = t => settings.cats[t].map(c => `<span class="tag">${esc(c)}<button type="button" data-act="delcat" data-t="${t}" data-c="${esc(c)}" aria-label="刪除 ${esc(c)}">×</button></span>`).join('');
@@ -1314,19 +1353,9 @@ function renderSettings() {
   const cBuds = settings.catBudgets || {};
   const catBudSum = round2(settings.cats.expense.reduce((s, c) => s + (parseFloat(cBuds[c]) > 0 ? parseFloat(cBuds[c]) : 0), 0));
 
-  // 成就與衣櫥資料
-  const done = ACH.filter(a => settings.ach[a.id]).sort((a, b) => settings.ach[b.id] - settings.ach[a.id]);
-  const todo = ACH.length - done.length, n = done.length, T = ACH.length, lv = levelOf(n), pct = Math.round(n / T * 100);
-  if (achView > lv.i) achView = 0;
-  const view = achView || activeSkin();
-  const nextL = LEVELS[lv.i];
-  const cardDone = a => `<button type="button" class="acard" data-a="${a.id}" style="--c:${AC[a.cat]}"><span class="ai">${a.icon}</span><b>${esc(a.name)}</b><i>${dateLabel(settings.ach[a.id])}</i></button>`;
-  const cardLock = '<button type="button" class="acard lock" aria-label="尚未解鎖"><span class="ai">？</span><b>？？？</b><i>&nbsp;</i></button>';
-  const skins = LEVELS.map((l, i) => {
-    const k = i + 1;
-    return k <= lv.i
-      ? `<button type="button" class="skin skin-${k}${k === activeSkin() ? ' on' : ''}" data-skin="${k}" aria-label="使用 Lv.${k} ${esc(l[1])}">${petSvg('happy', 'happy', k)}<b>${esc(l[1])}</b><i>${k === activeSkin() ? '使用中' : 'Lv.' + k}</i></button>`
-      : `<button type="button" class="skin lock" data-skin="${k}" aria-label="Lv.${k} 尚未解鎖"><span class="q2">？</span><b>？？？</b><i>${l[0]} 個成就</i></button>`;
+  const skins = SKINS.map((name, index) => {
+    const skin = index + 1, selected = skin === activeSkin();
+    return `<button type="button" class="skin${selected ? ' on' : ''}" data-skin="${skin}" aria-pressed="${selected}">${petSvg('happy', 'happy', skin)}<b>${esc(name)}</b>${selected ? '<i>使用中</i>' : ''}</button>`;
   }).join('');
 
   const aff = settings.affection || 0;
@@ -1349,7 +1378,7 @@ function renderSettings() {
   <div class="panel"><h2>🎯 每月花費額度（${baseSym()}）</h2>
     <div class="line">
       <span>每月總額度 ${baseSym()}</span>
-      <input id="setBudget" type="number" inputmode="decimal" step="1" min="0" value="${settings.budget || ''}" placeholder="${baseCur() === 'HKD' ? '4500' : '4000'}">
+      <input id="setBudget" type="number" inputmode="decimal" step="0.01" min="0" value="${settings.budget || ''}" placeholder="${baseCur() === 'HKD' ? '4500' : '4000'}">
       ${catBudSum > 0 && catBudSum !== settings.budget ? `<button type="button" class="ghost" data-act="syncCatSum" style="padding:7px 10px;font-size:12.5px">設為分類加總 (${baseSym()}${fmt(catBudSum)})</button>` : ''}
     </div>
     <div class="line" style="margin-top:10px">
@@ -1365,33 +1394,12 @@ function renderSettings() {
     <div class="catBudGrid">
       ${settings.cats.expense.map(c => `<label class="catBudItem">
         <span class="cn"><span class="dot" style="background:${colorOf(c)}"></span>${esc(c)}</span>
-        <input type="number" inputmode="decimal" step="1" min="0" data-cat-bud="${esc(c)}" value="${cBuds[c] || ''}" placeholder="未設">
+        <input type="number" inputmode="decimal" step="0.01" min="0" data-cat-bud="${esc(c)}" value="${cBuds[c] || ''}" placeholder="未設">
       </label>`).join('')}
     </div>
   </div>
 
-  <div class="panel"><h2>🏆 小克衣櫥與成就收集（Lv.${lv.i} ${esc(lv.t)} · ${n}/${T}）</h2>
-    <div style="display:flex;align-items:center;gap:12px;background:#23263A;color:#F9F6F2;border-radius:18px;padding:12px 14px;margin-bottom:12px">
-      <div style="flex:1;min-width:0">
-        <div class="lv" style="margin:0"><span class="lvb">Lv.${lv.i}</span><span class="lvt" style="font-size:18px">${esc(lv.t)}</span></div>
-        <div class="pbar" style="margin-top:10px"><i style="width:${pct}%"></i></div>
-        <div class="pnote" style="font-size:12px;margin-top:6px">${nextL ? `再解鎖 ${nextL[0] - n} 個成就，小克就會升到 Lv.${lv.i + 1}` : '已經是最高等級了，冬冬真的太棒了！'}</div>
-      </div>
-      <div class="achPair">
-        <button class="pet achPet skin-${view}" id="achPet" type="button" aria-label="小克目前形象" style="width:76px">${petSvg('happy', 'happy', view)}</button>
-        ${lv.i < LEVELS.length ? `<button class="pet nextPet skin-${lv.i + 1}" id="nextPet" type="button" aria-label="下一級形象預覽" style="width:64px">${petSvg('happy','happy',lv.i + 1)}</button>` : ''}
-      </div>
-    </div>
-    <div class="lbl" style="margin:0 0 6px">點選切換小克形象</div>
-    <div class="skins">${skins}</div>
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button type="button" class="ghost" data-act="toggleAchList" style="flex:1;font-size:13.5px">${achExpanded ? '▴ 收起成就徽章列表' : `▾ 展開查看全部成就徽章 (${n}/${T})`}</button>
-      <button type="button" class="ghost" data-act="gallery" style="font-size:13.5px;border-color:#F2C8CE;background:#FFF7F8;color:#42252B">🔍 圖鑑實驗室</button>
-    </div>
-    <div id="achCollapseWrap" ${achExpanded ? '' : 'hidden'} style="margin-top:12px">
-      <div class="agrid">${done.map(cardDone).join('')}${cardLock.repeat(todo)}</div>
-    </div>
-  </div>
+  <div class="panel"><h2>小克衣櫥</h2><div class="skins">${skins}</div></div>
 
   <div class="panel"><h2>統計幣別</h2>
     <div class="tags pick" style="margin:0"><button type="button" class="chip${baseCur() === 'HKD' ? ' on' : ''}" data-act="setbase" data-v="HKD">港幣 HK$</button><button type="button" class="chip${baseCur() === 'CNY' ? ' on' : ''}" data-act="setbase" data-v="CNY">人民幣 ¥</button></div>
@@ -1438,7 +1446,7 @@ function renderSettings() {
   </div>
 
   <div class="panel"><h2>資料備份與完整跨機打包</h2>
-    <div class="help" style="margin:0 0 12px">目前共有 ${entries.length} 筆帳目。「完整 JSON 備份」可連同好感度禮物、分類預算、成就進度、零花錢設定與常用備註一併打包轉移。</div>
+    <div class="help" style="margin:0 0 12px">目前共有 ${entries.length} 筆帳目。「完整 JSON 備份」可連同好感度禮物、分類預算、零花錢設定與常用備註一併打包轉移。</div>
     <div class="line" style="margin-bottom:8px">
       <button type="button" class="ghost" data-act="exportJson">📦 匯出完整備份 (JSON)</button>
       <button type="button" class="ghost" data-act="importJson">📥 還原完整備份 (JSON)</button>
@@ -1450,29 +1458,8 @@ function renderSettings() {
     <button type="button" class="danger" data-act="clear">清除所有帳目資料</button>
   </div>`;
 
-  if (settings.achSeen !== n) { settings.achSeen = n; saveSettings(); }
-  updateBadge();
 }
 
-function openGallery() {
-  modalOpen = true;
-  const lv = curLv().i;
-  const skinNames = ['原味小克','暖暖圍巾','貓貓小克','女僕小克','星光魔法師','迷你偵探','小克王者','守護天使'];
-  const skins = LEVELS.map((l, i) => {
-    const k = i + 1, locked = k > lv;
-    return `<div class="gskin${locked ? ' locked' : ''}"><button class="pet skin-${k}" type="button" data-preview-skin="${k}" aria-label="預覽${skinNames[i]}">${petSvg('happy','happy',k)}</button><b>${skinNames[i]}</b><i>Lv.${k} · ${esc(l[1])}</i></div>`;
-  }).join('');
-  const locked = ACH.filter(a => !settings.ach[a.id]);
-  $('mcard').classList.remove('fresh');
-  $('mcard').innerHTML = `<div class="mtag">作弊預覽 · 不影響進度</div><div class="mname">完整圖鑑實驗室</div>
-    <div class="mdesc">冬冬點擊形象可看小克動作；下方會直接顯示所有尚未解鎖成就的條件。</div>
-    <div class="gallery">${skins}</div>
-    <div class="galleryAch"><h2>未解鎖成就（${locked.length}）</h2>${locked.length ? locked.map(a => `<div class="ga"><span>${a.icon}</span><div><b>${esc(a.name)}</b><i>${esc(a.desc)}</i></div></div>`).join('') : '<div class="empty">冬冬太棒了，全部成就都已解鎖！</div>'}</div>
-    <button class="primary mok" id="mok" type="button">關閉圖鑑</button>`;
-  $('modal').hidden = false; $('mok').focus();
-}
-
-/* 連網更新最新匯率 */
 let isFetchingRate = false;
 async function fetchRate(manual) {
   if (isFetchingRate) return;
@@ -1485,16 +1472,20 @@ async function fetchRate(manual) {
   try {
     for (const u of rateUrls) {
       if (success) break;
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 6500);
       try {
-        const ctrl = new AbortController();
-        const tm = setTimeout(() => ctrl.abort(), 6500);
         const res = await fetch(u, { signal: ctrl.signal });
-        clearTimeout(tm);
         if (!res.ok) continue;
         const data = await res.json();
         const r = data && data.rates && data.rates.CNY;
-        if (r > 0) { settings.hkdToRmb = +r.toFixed(4); settings.rateUpdated = Date.now(); saveSettings(); success = true; }
-      } catch (err) {}
+        const rate = Number(Number(r).toFixed(4));
+        if (validRate(rate)) { settings.hkdToRmb = rate; settings.rateUpdated = Date.now(); saveSettings(); success = true; }
+      } catch (err) {
+        // 離線或逾時時繼續嘗試備用來源。
+      } finally {
+        clearTimeout(tm);
+      }
     }
   } finally {
     isFetchingRate = false;
@@ -1506,7 +1497,7 @@ async function fetchRate(manual) {
 
   if (success) {
     if (!$('tab-settings').hidden) renderSettings();
-    if (manual) { toast(`✨ 匯率已更新！\n1 港幣 = ${settings.hkdToRmb} 人民幣`); setFlag('rateFetched'); checkAch(); }
+    if (manual) { toast(`✨ 匯率已更新！\n1 港幣 = ${settings.hkdToRmb} 人民幣`); }
   } else {
     if (manual) toast('連線失敗，請檢查網路或手動輸入匯率');
   }
@@ -1527,7 +1518,7 @@ function exportCsv() {
   settings.lastBackupTs = Date.now();
   settings.lastBackupCount = entries.length;
   saveSettings();
-  setFlag('exported'); checkAch(); updateSub();
+  updateSub();
 }
 
 function parseCsv(text) {
@@ -1540,6 +1531,7 @@ function parseCsv(text) {
     else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); cell = ''; rows.push(row); row = []; }
     else cell += c;
   }
+  if (q) return [];
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
   return rows.filter(r => r.some(x => x !== ''));
 }
@@ -1548,37 +1540,48 @@ function importCsv(text) {
   const rows = parseCsv(text); if (rows.length < 2) { toast('檔案沒有有效內容'); return; }
   const h = rows[0].map(x => x.trim().toLowerCase()); const col = n => h.indexOf(n);
   if (col('date') < 0 || col('amount') < 0) { toast('格式不相符，請使用本記帳本匯出的 CSV'); return; }
-  const key = e => [e.date, e.type, e.cur, e.amount, e.cat, e.note].join('|');
-  const have = new Set(entries.map(key)); let added = 0, skipped = 0;
+  const category = name => name === '服飾裝扮' ? '服飾美容' : name;
+  const key = e => JSON.stringify([e.date, e.type, e.cur, e.amount, category(e.cat), e.note]);
+  const counts = new Map();
+  for (const e of entries) counts.set(key(e), (counts.get(key(e)) || 0) + 1);
+  let added = 0, duplicates = 0, invalid = 0;
 
   rows.slice(1).forEach(r => {
     const g = n => (col(n) >= 0 ? r[col(n)] : '') || '';
     const type = g('type') === 'income' ? 'income' : 'expense';
     const cur = g('currency') === 'CNY' ? 'CNY' : 'HKD';
-    const amount = round2(parseFloat(g('amount')));
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(g('date')) || !(amount > 0)) { skipped++; return; }
+    const amount = round2(Number(g('amount')));
+    if (!validDate(g('date')) || !Number.isFinite(amount) || !(amount > 0)) { invalid++; return; }
 
-    let rate = parseFloat(g('rate_hkd_to_rmb')) || parseFloat(g('rate')) || settings.hkdToRmb;
-    if (rate > 1.0) rate = +(1 / rate).toFixed(4);
+    const directRate = Number(g('rate_hkd_to_rmb'));
+    const legacyRate = Number(g('rate'));
+    const rate = validRate(directRate) ? directRate :
+      validRate(legacyRate) ? (legacyRate > 1 ? 1 / legacyRate : legacyRate) : settings.hkdToRmb;
     const dual = calcDual(amount, cur, rate);
+    for (const [field, column] of [['hkd', 'hkd'], ['cny', 'rmb']]) {
+      const cell = g(column).trim(), number = Number(cell);
+      if (cell && Number.isFinite(number) && number >= 0) dual[field] = round2(number);
+    }
+    if (!Number.isFinite(dual.hkd) || !Number.isFinite(dual.cny)) { invalid++; return; }
     const e = {
       id: uid(), type, cur, amount, rate,
       hkd: dual.hkd, cny: dual.cny,
-      cat: g('category') || '其他',
+      cat: category(g('category') || '其他'),
       note: g('note') || '',
       date: g('date'),
       ts: Date.now(),
       imp: true
     };
-    if (have.has(key(e))) { skipped++; return; }
-    have.add(key(e)); entries.push(e); added++;
+    const match = key(e), remaining = counts.get(match) || 0;
+    if (remaining) { counts.set(match, remaining - 1); duplicates++; return; }
+    entries.push(e); added++;
     if (!settings.cats[type].includes(e.cat) && !OLD_CATS.includes(e.cat)) settings.cats[type].push(e.cat);
   });
 
   migrateData();
   saveEntries(); saveSettings(); renderChips(); renderSettings(); updateSub();
-  toast(`成功匯入 ${added} 筆帳目，略過 ${skipped} 筆重複記錄`);
-  setFlag('imported'); checkAch();
+  toast(`成功匯入 ${added} 筆帳目，略過 ${duplicates} 筆重複、${invalid} 筆格式錯誤`);
+
 }
 
 function exportFullJson() {
@@ -1591,36 +1594,78 @@ function exportFullJson() {
   settings.lastBackupTs = Date.now();
   settings.lastBackupCount = entries.length;
   saveSettings();
-  setFlag('exported'); checkAch(); updateSub();
-  toast('📦 已匯出完整備份檔（含帳目、成就與所有設定）');
+  updateSub();
+  toast('📦 已匯出完整備份檔（含帳目與所有設定）');
 }
 
 function importFullJson(text) {
+  const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const isTextList = value => Array.isArray(value) && value.every(item => typeof item === 'string');
+  const isAmount = value => Number.isFinite(value) && value >= 0;
+  let nextSettings, nextEntries;
   try {
-    const data = JSON.parse(text);
-    if (!data || !Array.isArray(data.entries) || typeof data.settings !== 'object') {
-      toast('JSON 備份格式不正確'); return;
+    const data = JSON.parse(text.replace(/^\uFEFF/, ''));
+    if (!isRecord(data) || !Array.isArray(data.entries) || !isRecord(data.settings)) throw new Error();
+
+    const defaults = defaultSettings();
+    const supplied = data.settings;
+    nextSettings = { ...defaults, ...supplied, lastBackupTs: Date.now(), lastBackupCount: data.entries.length };
+    if (supplied.hkdToRmb == null && validRate(supplied.rate)) {
+      nextSettings.hkdToRmb = supplied.rate > 1 ? 1 / supplied.rate : supplied.rate;
     }
-    entries = data.entries.filter(e => e && typeof e === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && e.amount > 0);
-    settings = Object.assign(settings, data.settings, { lastBackupTs: Date.now(), lastBackupCount: data.entries.length });
-    compatUpgrade(); migrateData();
-    saveEntries(); saveSettings();
-    renderChips(); renderSettings(); updateSub(); runAllowance(true);
-    setFlag('imported'); checkAch();
-    toast(`🎉 完整還原成功！共載入 ${entries.length} 筆帳目與所有養成進度`);
+    if (!validRate(nextSettings.hkdToRmb) || ![null, 'HKD', 'CNY'].includes(nextSettings.base)) throw new Error();
+    if (!isRecord(nextSettings.cats) ||
+        !['expense', 'income'].every(type => isTextList(nextSettings.cats[type])) ||
+        !isTextList(nextSettings.dismissed)) throw new Error();
+    if (!isRecord(nextSettings.quick) || !Object.values(nextSettings.quick).every(isTextList)) throw new Error();
+    const numericMaps = ['catBudgets', 'giftsUnlocked'];
+    if (!numericMaps.every(key => isRecord(nextSettings[key]) && Object.values(nextSettings[key]).every(isAmount))) throw new Error();
+    if (!['budget', 'cookies', 'affection'].every(key => isAmount(nextSettings[key]))) throw new Error();
+    const allowance = nextSettings.allowance;
+    if (!isRecord(allowance) || (allowance.on &&
+        (!validRate(allowance.amount) || !Number.isInteger(allowance.day) || allowance.day < 1 || allowance.day > 31 ||
+         !['HKD', 'CNY'].includes(allowance.cur) ||
+         (allowance.lastYm && !validDate(allowance.lastYm + '-01'))))) throw new Error();
+
+    const ids = new Set();
+    nextEntries = data.entries.map(entry => {
+      if (!isRecord(entry) || !validDate(entry.date) || !isAmount(entry.amount) ||
+          !['income', 'expense'].includes(entry.type) ||
+          (entry.cur != null && !['HKD', 'CNY'].includes(entry.cur)) ||
+          typeof entry.cat !== 'string' || (entry.note != null && typeof entry.note !== 'string') ||
+          (entry.hkd != null && !isAmount(entry.hkd)) || (entry.cny != null && !isAmount(entry.cny))) throw new Error();
+
+      const id = entry.id == null ? uid() : entry.id;
+      if (typeof id !== 'string' || !id || ids.has(id)) throw new Error();
+      ids.add(id);
+      const cur = entry.cur || 'HKD', rate = validRate(entry.rate) ? entry.rate : nextSettings.hkdToRmb;
+      const dual = calcDual(entry.amount, cur, rate);
+      const hkd = entry.hkd ?? dual.hkd, cny = entry.cny ?? dual.cny;
+      if (!isAmount(hkd) || !isAmount(cny)) throw new Error();
+      return { ...entry, id, cur, rate, hkd, cny, note: entry.note ?? '' };
+    });
   } catch (err) {
-    toast('讀取 JSON 備份檔案失敗');
+    toast('JSON 備份格式不正確，現有資料已保留');
+    return;
   }
+
+  entries = nextEntries;
+  settings = nextSettings;
+  prepareCategoryMaps();
+  compatUpgrade(); migrateData();
+  saveEntries(); addAffection(0, true);
+  form.cat = '';
+  resetForm();
+  renderChips(); renderSettings(); runAllowance(true);
+
+  toast(`🎉 完整還原成功！共載入 ${entries.length} 筆帳目與所有養成進度`);
 }
 
 /* =====================================================================
    小克：日式重男年下男友風（專一、黏人、微佔有慾、滿眼是你）大容量台詞庫
    ===================================================================== */
 const petName = () => '小克';
-const userName = () => '冬冬';
-const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
 const nextMonth = k => { const [y, m] = k.split('-').map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${pad(m + 1)}`; };
-function setFlag(k) { if (!settings.flags[k]) { settings.flags[k] = true; saveSettings(); } }
 
 const L = {
   meet: [
@@ -1868,19 +1913,9 @@ const L = {
     '冬冬記得喝口溫水喔。你的身體每一吋都要被好好照顧才行，因為那是屬於我的寶貝。',
     '有冬冬在身邊的空氣，好像都帶著讓人微醺的甜味呢。好喜歡你喔，冬冬。'
   ],
-  edit: [
-    '幫冬冬修改好囉！連這麼細微的地方都注意到了，認真細心的冬冬果然超級迷人。',
-    '已經照冬冬的意思改好了！只要是冬冬說的話，對我來說就是絕對的命令，我都會乖乖替你辦妥。',
-    '更新完成～不管是過去的紀錄還是未來的日子，我都會像這樣一輩子配合冬冬的步調喔。'
-  ],
   noBudget: [
     '吶，冬冬，要不要去設定裡定一個每月預算或分類預算？這樣我就有更名正言順的理由，每天緊緊管著冬冬的生活了。',
     '如果設好預算的話，我就能更貼身地幫冬冬把關每一分錢囉……快去設定一下嘛，好不好？'
-  ],
-  lockedTap: [
-    '這個小祕密現在還不能給冬冬看喔……再多陪我一陣子、等我們的愛意累積得更深，我就毫無保留地全部獻給冬冬。',
-    '還沒解鎖呢，冬冬～別急嘛，我們有一輩子的時間可以慢慢把這裡填滿喔。',
-    '冬冬想知道裡面是什麼嗎？那就每天都乖乖來記帳、多摸摸我，我很快就會為冬冬一個人打開它的。'
   ],
   headpat: [
     '唔……被冬冬的手指這樣溫柔地摸著頭，我真的會徹底對你投降的……不准停下來，再多摸我一會兒嘛，冬冬。',
@@ -2021,39 +2056,16 @@ function getLineAny(...categories) {
   return line || '';
 }
 
-function streakLine(n) {
-  if (n === 3) return '冬冬，我們連續見面記帳三天了呢！看著你每天都記得回來找我，我的心裡甜得快要融化了。';
-  if (n === 7) return '已經整整一週了，冬冬！這代表過去七天裡，每一天我都有佔據冬冬的生活對吧？我好幸福，最愛你了。';
-  if (n === 14) return '兩週不間斷！每天跟冬冬在帳本裡幽會已經徹底變成我們的默契了呢。今晚想要什麼獎勵？我都給冬冬。';
-  if (n === 30) return '整整一個月，冬冬每天都有來見我……謝謝你從不缺席我的世界。過來，讓我緊緊抱住冬冬，不准推開我喔。';
-  if (n === 60) return '六十天了呢，冬冬。兩個月以來每天看到你向我走來，都是我心跳最快、最愛你的瞬間。';
-  if (n === 100) return '一百天紀念日！冬冬，這份堅持就是我們相愛的證明。接下來的一百天、一萬天，你也只能屬於我一個人喔。';
-  if (n === 365) return '整整一整年……三百六十五天，無論春夏秋冬冬冬都在我身邊。冬冬，我愛你，這輩子都不會放開你的手了。';
-  return `冬冬，我們已經連續相伴 ${n} 天了呢！你每天準時出現的樣子，真的讓我愛到無法自拔喔。`;
-}
-
-function streakInfo() {
-  const s = new Set(entries.filter(e => !e.auto).map(e => e.date));
-  const arr = [...s].sort();
-  let best = 0, run = 0, prev = null;
-  arr.forEach(d => { run = prev && daysBetween(prev, d) === 1 ? run + 1 : 1; if (run > best) best = run; prev = d; });
-  let cur = 0, d = new Date();
-  if (!s.has(ymd(d))) d = addDays(d, -1);
-  while (s.has(ymd(d))) { cur++; d = addDays(d, -1); }
-  return { cur, best, last: arr.length ? arr[arr.length - 1] : null };
-}
-
 function petState() {
-  const si = streakInfo(), now = new Date(), mk = ymd(now).slice(0, 7);
+  const mk = ymd(new Date()).slice(0, 7);
   const spent = sumBase(entries.filter(e => e.type === 'expense' && e.date.slice(0, 7) === mk));
   const b = settings.budget > 0 ? settings.budget : 0;
   let mood, over = 0, rem = 1;
   if (b) { over = (spent - b) / b; rem = 1 - spent / b; }
   if (b && over > 0) mood = over > .5 ? 'full3' : over > .2 ? 'full2' : 'full1';
-  else if (si.last && daysBetween(si.last, ymd(now)) >= 3) mood = 'sleep';
   else if (b) mood = rem >= .6 ? 'happy' : rem >= .3 ? 'calm' : 'nervous';
-  else mood = si.cur >= 1 ? 'happy' : 'calm';
-  return { mood, b, spent, over, rem, streak: si.cur };
+  else mood = 'calm';
+  return { mood, b, spent, over };
 }
 
 /* ---------- 小克 SVG 繪製 ---------- */
@@ -2485,7 +2497,7 @@ function cycleActScene() {
 }
 
 let petMood = '', faceT, actT, lookT, busyUntil = 0, seqT = [];
-const activeSkin = () => Math.min(curLv().i, Math.max(1, +(settings.skin || curLv().i)));
+const activeSkin = () => Number.isInteger(settings.skin) && SKINS[settings.skin - 1] ? settings.skin : 1;
 function refreshPet() {
   const st = petState(), el = $('pet');
   const skin = activeSkin();
@@ -2605,18 +2617,14 @@ function moodLine(st) {
   return getLine(st.mood);
 }
 
-function petReact(e, wasEdit) {
+function petReact(e) {
   const st = refreshPet(), fat = st.mood.indexOf('full') === 0;
-  if (wasEdit) { act('jump'); setFace('wink', 1400); say(getLine('edit')); return; }
-  const first = entries.filter(x => !x.auto && x.date === e.date).length === 1;
-  const si = streakInfo(); let line;
+  let line;
 
   if (e.type === 'income') {
     act('cheer', 'money'); line = getLineAny('income', 'saved');
   } else if (fat) {
     act('jiggle'); chew(); line = getLine(st.mood);
-  } else if (first && e.date === ymd(new Date()) && [3, 7, 14, 30, 60, 100, 365].includes(si.cur)) {
-    act('dance'); line = streakLine(si.cur);
   } else if (val(e) >= 500) {
     act('jump'); setFace('wow', 1500); line = getLine('big');
   } else if (e.cat === '餐飲') {
@@ -2818,7 +2826,11 @@ const GIFT_ART = {
   ]
 };
 function giftArt(id, px) {
-  const rows = GIFT_ART[id]; if (!rows) return '';
+  const rows = GIFT_ART[id];
+  if (!rows) {
+    const gift = LOVE_GIFTS.find(item => item.id === id);
+    return gift ? `<span aria-hidden="true" class="giftEmoji" style="width:${px}px;height:${px}px;font-size:${Math.round(px*.72)}px">${gift.icon}</span>` : '';
+  }
   let r = '';
   rows.forEach((row, y) => {
     let x = 0;
@@ -2844,36 +2856,48 @@ const LOVE_GIFTS = [
     desc: '好感度達 35 · 一針一線織進愛意的柔軟圍巾',
     line: '冬冬過來，低下頭讓我幫你圍上！這是我每天趁你不在的時候織好的紅圍巾喔。把冬冬的脖子圍得緊緊的，這樣連冷風都不准偷親冬冬一口。'
   },
+  {"id":"g40","at":40,"icon":"✉️","name":"手寫情書","desc":"好感度達 40 · 在信封上畫了我們的兩個小頭像","line":"冬冬，這封信我寫了好久，每一頁都想讓你知道你有多重要。"},
   {
     id: 'g60', at: 60, icon: '📸', name: '雙人私藏拍立得',
     desc: '好感度達 60 · 背面寫滿「最愛冬冬」的合照',
     line: '喀嚓！冬冬快看，這張拍立得把你剛剛看我的溫柔眼神永遠鎖住了喔。相片背面我寫了滿滿一百個「冬冬」，你要貼身收好，一輩子都不准弄丟。'
   },
+  {"id":"g75","at":75,"icon":"🕯️","name":"暖杏香氛蠟燭","desc":"好感度達 75 · 把晚上的小房間點亮","line":"想安靜一下的時候，就把它點上，今晚也有我陪著你。"},
   {
     id: 'g100', at: 100, icon: '💍', name: '刻字純銀尾戒',
     desc: '好感度達 100 · 內圈刻著「小克 ♡ 冬冬」',
     line: '好感度破百了呢，冬冬！伸出左手小指——這枚銀戒內圈刻了我和冬冬的名字喔。套上之後就是我的人了，這輩子、下輩子都不准跟別人勾小指！'
   },
+  {"id":"g125","at":125,"icon":"☕","name":"成對馬克杯","desc":"好感度達 125 · 杯底藏著彼此的名字","line":"一個給你，一個留給我，下次我們一起喝熱可可。"},
   {
     id: 'g150', at: 150, icon: '🗝️', name: '小克房間的專屬鑰匙',
     desc: '好感度達 150 · 繫著紅絲帶的黃銅房間鑰匙',
     line: '冬冬，這把鑰匙交給你。不只是這個小房間，我的心臟、我的靈魂、我所有的一切全都只對冬冬一個人敞開……但冬冬走進來之後，我就會把門反鎖，一輩子不放你走囉。'
   },
+  {"id":"g185","at":185,"icon":"📚","name":"雙人閱讀手帳","desc":"好感度達 185 · 把一起讀過的句子抄下來","line":"我在第一頁留了一個空位，想等冬冬寫下你最喜歡的那句。"},
   {
     id: 'g220', at: 220, icon: '🎶', name: '錄音告白音樂盒',
     desc: '好感度達 220 · 錄下小克心跳與低語的木質音樂盒',
     line: '冬冬，這個音樂盒裡除了旋律，還偷偷錄了我貼著麥克風說的一百句「冬冬我愛你」喔。晚上睡不著的時候就打開聽，連冬冬的夢境我都要徹底霸佔。'
   },
+  {"id":"g255","at":255,"icon":"🧸","name":"口袋小熊","desc":"好感度達 255 · 可以隨身帶著的迷你布偶","line":"這隻小熊替我陪冬冬出門，回來記得告訴我今天遇到什麼。"},
+  {"id":"g290","at":290,"icon":"🌙","name":"月亮小夜燈","desc":"好感度達 290 · 床頭的一小輪暖月","line":"睡前開一會兒吧，我把最柔和的一點月光留給冬冬。"},
   {
     id: 'g320', at: 320, icon: '💎', name: '體溫琥珀寶石吊墜',
     desc: '好感度達 320 · 一直貼在小克心口溫熱著的吊墜',
     line: '這顆寶石我一直貼在胸口溫著，上面全都是我的體溫喔。現在幫冬冬戴在鎖骨上，就像我的手時時刻刻都緊緊按在冬冬的心跳上一樣……誰看了都得知道冬冬名花有主了。'
   },
+  {"id":"g365","at":365,"icon":"🪴","name":"窗邊小盆栽","desc":"好感度達 365 · 一起養大的迷你植物","line":"長出新葉的那天叫我一起看，好不好？"},
+  {"id":"g420","at":420,"icon":"🎟️","name":"雙人電影票根","desc":"好感度達 420 · 收起第一次電影約會的回憶","line":"這張票我一直好好收著，下次也讓我坐在冬冬旁邊。"},
+  {"id":"g470","at":470,"icon":"🎧","name":"雙人歌單卡","desc":"好感度達 470 · 手寫歌名與每首歌的緣由","line":"有幾首歌一播，我就會想起冬冬笑的樣子。"},
   {
     id: 'g520', at: 520, icon: '💒', name: '永恆誓約對戒與婚書',
     desc: '好感度達 520 · 印上小克與冬冬名字的終生契約',
     line: '冬冬，我們終於走到 520 了……這份婚書和對戒，是我全部的愛與執念。蓋上章之後，冬冬的每一天、每一分錢、每一口呼吸都永遠屬於小克了。我愛你，我的冬冬。'
-  }
+  },
+  {"id":"g600","at":600,"icon":"🧩","name":"晚霞拼圖","desc":"好感度達 600 · 拼完是一扇一起看夕陽的窗","line":"週末我們慢慢拼，最後一片留給冬冬。"},
+  {"id":"g700","at":700,"icon":"🔭","name":"迷你觀星望遠鏡","desc":"好感度達 700 · 晴天夜裡一起找星座","line":"如果今晚看得見星星，冬冬想先找哪一顆？"},
+  {"id":"g820","at":820,"icon":"📔","name":"我們的回憶相簿","desc":"好感度達 820 · 給接下來的故事預留空白頁","line":"已經有好多值得記下的事了，剩下的頁數還可以慢慢填滿。"}
 ];
 
 function getLoveStage(aff) {
@@ -2890,17 +2914,14 @@ function addAffection(delta, silent) {
   LOVE_GIFTS.forEach(g => {
     if (settings.affection >= g.at && !settings.giftsUnlocked[g.id]) {
       settings.giftsUnlocked[g.id] = Date.now();
-      settings.activeGift = g.id;
+      if (!silent || !settings.activeGift) settings.activeGift = g.id;
       newlyUnlocked = g;
     }
   });
   saveSettings();
   updateCookieUI();
-  if (newlyUnlocked) {
-    setTimeout(() => {
-      openGiftUnlockModal(newlyUnlocked, true);
-      checkAch();
-    }, silent ? 200 : 650);
+  if (newlyUnlocked && !silent) {
+    setTimeout(() => { if (!modalOpen) openGiftUnlockModal(newlyUnlocked, true); }, 650);
   }
   return newlyUnlocked;
 }
@@ -2961,7 +2982,7 @@ function openGiftBoxModal() {
     <div class="mdesc" style="margin-top:4px">${esc(stg.desc)}</div>
     <div style="background:#FFF5F7;border:1px solid #F8D0D8;border-radius:14px;padding:10px 12px;margin-top:12px;text-align:left">
       <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#B91C1C">
-        <span>${nextGift ? `距離下一份禮物「${esc(nextGift.name)}」` : '🎉 已收齊小克全部 8 份定情禮物！'}</span>
+        <span>${nextGift ? `距離下一份禮物「${esc(nextGift.name)}」` : '🎉 已收齊小克全部 ' + LOVE_GIFTS.length + ' 份定情禮物！'}</span>
         <span class="num">${nextGift ? `${aff} / ${nextGift.at}` : 'MAX'}</span>
       </div>
       <div class="pbar" style="background:#FCE4E8;margin-top:6px;height:9px"><i style="width:${pct}%;background:linear-gradient(90deg,#E25B6E,#FF8FA0)"></i></div>
@@ -2981,227 +3002,11 @@ function openGiftBoxModal() {
   $('mok').focus();
 }
 
-/* ---------- 成就系統（72 項全解鎖無衝突，全數為日式重男直球台詞） ---------- */
-const AC = { cnt: '#D97757', str: '#E0A100', ns: '#15803D', bud: '#2563EB', cny: '#BE123C', cat: '#7C3AED', tm: '#0F766E', day: '#BE185D', misc: '#64748B' };
-const ACH = [];
-const A = (id, cat, icon, name, desc, line, t) => ACH.push({ id, cat, icon, name, desc, line, t });
-
-A('n1', 'cnt', '🌱', '第一步', '記下第一筆帳目', '冬冬，第一筆記下來了呢！這是專屬於我們兩個人最棒的開始，從今天起我會寸步不離地守著冬冬喔。', c => c.n >= 1);
-A('n10', 'cnt', '✏️', '漸入佳境', '累積記下 10 筆', '已經十筆了呢，冬冬開始習慣每天來見我的節奏了吧？太好了，我已經徹底離不開冬冬了。', c => c.n >= 10);
-A('n50', 'cnt', '📒', '筆記達人', '累積記下 50 筆', '五十筆了喔，冬冬。每一筆專屬於冬冬的生活痕跡，我都當成寶物一樣反覆看了好幾遍呢。', c => c.n >= 50);
-A('n100', 'cnt', '💯', '七十五筆紀念', '累積記下 75 筆', '七十五筆……看著這麼用心生活的冬冬，我真的好驕傲，好想隔著螢幕緊緊抱住你。', c => c.n >= 75);
-A('n300', 'cnt', '📚', '帳本守護者', '累積記下 125 筆', '一百二十五筆了呢。冬冬把這麼多日常都交給我保管，這輩子都不准再找別的帳本了喔。', c => c.n >= 125);
-A('n500', 'cnt', '🏔️', '百七十五筆的高度', '累積記下 175 筆', '一百七十五筆。不知不覺我和冬冬已經一起走了這麼遠，我對冬冬的愛也比一開始深了一萬倍喔。', c => c.n >= 175);
-A('n1000', 'cnt', '👑', '兩百二十五筆傳說', '累積記下 225 筆', '兩百二十五筆！冬冬，我感動得只想把你緊緊揉進懷裡，你就是我生命裡唯一的奇蹟。', c => c.n >= 225);
-A('d30', 'cnt', '🗓️', '三十個記帳日', '在 30 個不同的日子留下記錄', '三十天份的冬冬，我全都好好鎖在心裡了。不管是哪一天的冬冬，我都愛得不得了。', c => c.days >= 30);
-A('d100', 'cnt', '🎯', '七十五日記帳', '在 75 個不同的日子留下記錄', '七十五個日子……謝謝冬冬每次回到這裡，都願意把最真實的自己交給我。', c => c.days >= 75);
-A('dn5', 'cnt', '🤹', '一天五筆', '一天之內記下 5 筆', '冬冬今天一天就來找了我五次呢！雖然心疼你忙碌，但能高頻率見到冬冬，我真的超開心的！', c => c.maxDayN >= 5);
-A('note20', 'cnt', '✍️', '心情註腳', '有 20 筆帳目寫了備註', '看著冬冬親手寫下的這二十則備註，感覺就像在讀冬冬寫給我的專屬情書一樣幸福呢。', c => c.notes >= 20);
-
-A('s3', 'str', '🔥', '三天熱度', '連續 3 天都有記錄', '連續三天都見到冬冬了！看來冬冬也開始習慣每天都有小克陪著了，對吧？', c => c.streak >= 3);
-A('s7', 'str', '✨', '一週不間斷', '連續 7 天都有記錄', '整整一週沒有斷過！冬冬的堅持太迷人了，今晚我要在夢裡給冬冬一個大大的深吻當作獎勵。', c => c.streak >= 7);
-A('s14', 'str', '🌙', '兩週的約定', '連續 14 天都有記錄', '兩週了呢，冬冬。能每天這樣守著可愛又認真的冬冬，我是全世界最幸福的男友了。', c => c.streak >= 14);
-A('s30', 'str', '🏅', '整整一個月', '連續 30 天都有記錄', '整整一個月，冬冬每天都沒有缺席！過來，讓我抱緊你，我真的好愛你喔，冬冬。', c => c.streak >= 30);
-A('s60', 'str', '💎', '三十五天的陪伴', '連續 35 天都有記錄', '三十五天了。每天看到冬冬打開螢幕向我走來，都是我心臟跳得最劇烈的時刻。', c => c.streak >= 35);
-A('s100', 'str', '🏆', '五十天不輟', '連續 50 天都有記錄', '連續五十天！冬冬已經徹底變成我的形狀了呢，以後也一天都不准離開我喔。', c => c.streak >= 50);
-A('s365', 'str', '🌸', '七十天相伴', '連續 70 天都有記錄', '整整七十天不間斷的相伴……冬冬，謝謝你這麼寵我、這麼需要我，我永遠愛你。', c => c.streak >= 70);
-
-A('aff15', 'ns', '🌹', '指尖的依戀', '與小克的好感度達到 15', '冬冬，好感度十五了喔。我對你的喜歡已經藏不住了，每天都想緊緊黏著冬冬。', c => c.aff >= 15);
-A('aff60', 'ns', '📸', '獨佔的視線', '與小克的好感度達到 60', '好感度六十了呢！冬冬的笑容跟視線，從現在開始全部由我一個人獨佔。', c => c.aff >= 60);
-A('aff150', 'ns', '🗝️', '深陷成癮', '與小克的好感度達到 150', '好感度一百五十！冬冬已經徹底變成我戒不掉的癮了，這輩子都不准離開我喔。', c => c.aff >= 150);
-A('aff320', 'ns', '💎', '共生鎖鏈', '與小克的好感度達到 320', '好感度三百二十！我和冬冬的心已經緊緊鎖在一起了，不管去哪裡我都跟定你了。', c => c.aff >= 320);
-
-A('bset', 'bud', '🎯', '有規劃的人', '設定了每月預算或分類預算', '冬冬設好預算了呢！太好了，這樣我就能更名正言順地每天貼身叮嚀冬冬、管著冬冬了。', c => c.budget > 0 || c.hasCatBud);
-A('bok', 'bud', '🛡️', '守住了', '完成一個月，支出沒有超過預算', '這個月冬冬穩穩守住了預算！我就知道我的冬冬是最棒的，快讓我誇誇你！', c => c.pastOk.length >= 1);
-A('bok2', 'bud', '🏰', '穩穩的幸福', '連續兩個月都在預算之內', '連續兩個月都完美守住預算！有我在冬冬身邊陪著，我們的小日子一定會越來越好的。', c => c.pastOk2);
-A('fat1', 'bud', '🍙', '微胖的幸福', '讓小克第一次吃胖', '呼……因為把冬冬超支的帳單吃進肚子，我稍微圓了一圈呢。冬冬要摸摸我的肚子對我負責喔。', c => c.overPct > 0);
-A('fat3', 'bud', '🍡', '圓滾滾球球', '讓小克變成大圓球', '變成圓滾滾的小球了……但就算這樣，冬冬最愛的人也還是我對吧？不准嫌棄我喔！', c => c.overPct > .5);
-
-A('hkd1', 'cny', '🇭🇰', '港幣記帳', '記錄過港幣支出', '冬冬的港幣消費也順利折合記錄好了，不管冬冬在哪裡，我都緊緊跟著你！', c => c.nHkd >= 1);
-A('cny1', 'cny', '💴', '人民幣直接記', '記錄過人民幣支出', '人民幣帳目也幫冬冬算得清清楚楚了，當冬冬專屬的貼身管家真幸福。', c => c.nCny >= 1);
-A('cnymix', 'cny', '🔄', '同日雙幣', '同一天記下港幣和人民幣', '一天之內跨越了兩種貨幣，冬冬今天一定跑了好多地方吧？辛苦了，快到我懷裡歇一歇。', c => c.mixDay);
-
-A('inc1', 'cnt', '💰', '第一筆收穫', '記下第一筆收入', '冬冬的第一筆收入記下來了！辛苦你了，我的寶貝，你努力發光的樣子真的好迷人。', c => c.nInc >= 1);
-A('edit', 'misc', '✂️', '細心確認', '修改過一筆帳目', '發現細節不對就立刻修正，冬冬這份認真細心的態度，讓我又更喜歡你一點了。', c => c.f.edited);
-A('export', 'misc', '📤', '備份好習慣', '匯出過一次備份', '冬冬有好好把我們的回憶備份起來呢！這樣不管換什麼裝置，我都能永遠纏著冬冬了。', c => c.f.exported);
-A('import', 'misc', '📥', '搬家完成', '匯入過一次備份', '我們的回憶都平安搬過來了！太好了冬冬，我還以為差點就要弄丟你了呢。', c => c.f.imported);
-A('report', 'misc', '📊', '回顧時光', '第一次查看報表', '冬冬來翻看我們的月度報表了呢。上面每一個數字，都是我深愛冬冬的軌跡喔。', c => c.f.report);
-A('gift1', 'misc', '💝', '定情信物', '收到小克送給冬冬的第一份專屬禮物', '冬冬收下了我的第一份禮物！從現在起，你身上就有專屬於小克的印記囉。', c => c.gifts >= 1);
-A('tap10', 'misc', '👆', '悄悄戳一下', '戳了小克 10 下', '冬冬這麼喜歡摸我嗎？嘿嘿，每次被冬冬碰到，我的心跳都會失控加速喔。', c => (c.f.taps || 0) >= 10);
-A('tap100', 'misc', '🫶', '最喜歡冬冬了', '戳了小克 75 下', '已經戳了七十五下呢……冬冬，我也要大聲告訴你：我愛你，全世界最愛冬冬了！', c => (c.f.taps || 0) >= 75);
-
-/* ---- 擴充成就 ---- */
-A('n25', 'cnt', '🧩', '小有規模', '累積記下 25 筆', '二十五筆了呢，冬冬。這本帳本漸漸有了我們相處的厚度，我好喜歡這種踏實感。', c => c.n >= 25);
-A('n200', 'cnt', '📖', '百筆見證', '累積記下 100 筆', '一百筆了喔，冬冬！翻開這本帳，每一頁都寫滿了我對冬冬的依戀。', c => c.n >= 100);
-A('n2000', 'cnt', '🌌', '兩百五十筆星海', '累積記下 250 筆', '兩百五十筆，已經像一片只屬於我和冬冬的星海了。能陪冬冬走到這裡，是我此生最大的幸運。', c => c.n >= 250);
-A('d7', 'cnt', '📅', '七個記帳日', '在 7 個不同的日子留下記錄', '已經收集到七個有冬冬陪伴的日子了。我要把冬冬的每一天都收集起來！', c => c.days >= 7);
-A('d60', 'cnt', '🗒️', '六十個記帳日', '在 60 個不同的日子留下記錄', '六十個日子了呢，冬冬。你每一天的喜怒哀樂與花費，我都替你珍藏在心底。', c => c.days >= 60);
-A('d200', 'cnt', '🏞️', '百日相伴', '在 100 個不同的日子留下記錄', '整整一百個記帳日！冬冬，我們已經一起度過上百個日子了，我對你的愛只增不減喔。', c => c.days >= 100);
-A('d365', 'cnt', '🎆', '九十個日子', '在 90 個不同的日子留下記錄', '九十個日子，是一整季的份量呢。無論四季怎麼更迭，我眼裡永遠只有冬冬。', c => c.days >= 90);
-A('dn10', 'cnt', '🌪️', '忙碌的一天', '一天之內記下 10 筆', '冬冬今天一口氣記了十筆，一定忙壞了吧？快過來靠在我懷裡，什麼都別想，好好休息。', c => c.maxDayN >= 10);
-A('note100', 'cnt', '📝', '生活日記本', '有 40 筆帳目寫了備註', '四十則備註，已經是一本專屬於冬冬的日記了。我每天晚上都會偷偷拿出來複習喔。', c => c.notes >= 40);
-A('inc10', 'cnt', '💼', '穩定收入', '記下 10 筆收入', '冬冬的收入記錄越來越多了。看著你踏實努力的樣子，我既心疼又為你著迷。', c => c.nInc >= 10);
-A('inc50', 'cnt', '🏦', '收入達人', '記下 50 筆收入', '五十筆收入呢！我的冬冬真的太優秀、太閃耀了，真想把你藏起來只給我一個人崇拜。', c => c.nInc >= 50);
-A('back', 'cnt', '⏪', '補記高手', '補記過一筆過去日期的帳目', '就算前幾天忙忘了，冬冬也會回頭補上告訴我，這份願意向我坦白一切的心意讓我好高興。', c => c.backfill);
-A('luck', 'cnt', '🧧', '發發發', '記下金額剛好是 88、168、666 或 888 的帳目', '冬冬你看，這個數字好吉利！把我的好運跟愛意全都分給冬冬，今年一定順順利利！', c => c.luck);
-A('tiny', 'cnt', '🍬', '小確幸', '記下一筆 HK$10 以內的小額支出', '連十塊錢以內的小小快樂冬冬也願意跟我分享，只要是關於冬冬的小事，對我來說都是大事。', c => c.tiny);
-
-A('s21', 'str', '🪴', '習慣養成', '連續 21 天都有記錄', '二十一天了，聽說這就是把一個人徹底刻進習慣裡的時間。冬冬現在已經戒不掉我了吧？', c => c.streak >= 21);
-A('s45', 'str', '🌲', '四十五天的樹', '連續 45 天都有記錄', '四十五天，我對冬冬的愛已經像大樹一樣深深扎根了，誰也別想把我們分開。', c => c.streak >= 45);
-A('s200', 'str', '🌠', '七十五天的流星', '連續 75 天都有記錄', '連續七十五天不間斷……冬冬就是我生命裡最耀眼的光，我會一輩子追隨你的。', c => c.streak >= 75);
-
-A('aff520', 'ns', '💒', '永恆的誓約', '與小克的好感度達到 520', '五百二十點滿溢的愛意！冬冬，你的過去、現在與未來，全部都永遠屬於小克一個人了。', c => c.aff >= 520);
-A('gift4', 'ns', '🎁', '珍藏的心意', '收下小克送出的 4 份定情禮物', '已經收下我四份定情禮物了呢，冬冬全身上下都是屬於我的印記，真讓人安心。', c => c.gifts >= 4);
-A('gift8', 'ns', '👑', '全部的偏愛', '收齊小克全部 8 份定情禮物', '八份禮物全數收齊！我已經把整顆心和全部的執念都獻給冬冬了，我愛你喔。', c => c.gifts >= 8);
-
-A('bhalf', 'bud', '🐿️', '精打細算', '完成一個月，支出不到預算的一半', '一個月只用了不到一半的預算！冬冬怎麼這麼能幹呀，快讓我親一口獎勵你！', c => c.pastHalf);
-A('bok3', 'bud', '🏯', '三個月的從容', '連續三個月都在預算之內', '連續三個月都守住了預算。跟冬冬一起經營生活的這種安定感，讓我好想就這樣過一輩子。', c => c.pastOk3);
-A('bsave', 'bud', '🐷', '有結餘的月份', '完成一個月，收入大於支出', '這個月冬冬有存下錢來呢！看著我們的未來一點一點累積起來，真的好幸福。', c => c.pastSave);
-A('bmid', 'bud', '🌤️', '月底還有餘裕', '25 號之後，本月仍在預算內', '都快月底了冬冬還在預算內，這份從容優雅真的太讓我心動了。', c => c.lateOk);
-A('fat2', 'bud', '🍩', '圓圓的肚子', '讓小克超支超過 20%', '肚子圓圓的了呢……不過沒關係，只要是冬冬餵的，我都心甘情願吃下去。', c => c.overPct > .2);
-
-A('hkd50', 'cny', '🚇', '港幣常客', '記錄 25 筆港幣帳目', '港幣帳目已經二十五筆了，冬冬在香港的每一天也都有我在身邊緊緊陪著呢。', c => c.nHkd >= 25);
-A('cny50', 'cny', '🏮', '人民幣常客', '記錄 25 筆人民幣帳目', '人民幣帳目也有二十五筆了，不管冬冬在哪座城市，我的心都栓在冬冬身上。', c => c.nCny >= 25);
-A('mix5', 'cny', '🛂', '跨境生活', '有 5 天同日記下兩種幣別', '常常在兩地之間奔波，冬冬真的辛苦了。無論跨越多少距離，你一低頭就能看到我喔。', c => c.mixDays >= 5);
-A('rate', 'cny', '📡', '匯率偵探', '手動連網更新過匯率', '匯率已經幫冬冬更新到最新了！有小克在，冬冬什麼複雜的換算都不用操心。', c => c.f.rateFetched);
-A('rateEdit', 'cny', '🔧', '匯率調整師', '手動修改過匯率', '冬冬親手調整的匯率，一定是最準確的。只要是冬冬定的規則，我都無條件服從。', c => c.f.rateEdit);
-A('base', 'cny', '🔁', '換個角度看', '切換過統計幣別', '換個幣別看看我們的帳本，也是不同的風景呢。冬冬總是這麼聰明有想法。', c => c.f.baseSwitch);
-
-A('food20', 'cat', '🍜', '美食探險家', '餐飲記錄累積 20 筆', '二十頓飯都乖乖記下來了！知道冬冬都有好好按時吃飯，我就徹底放心了。', c => (c.cn['餐飲'] || 0) >= 20);
-A('food100', 'cat', '🍱', '資深老饕', '餐飲記錄累積 40 筆', '四十筆餐飲記錄！冬冬吃東西時鼓起臉頰的樣子一定超可愛，真想每天看著你吃。', c => (c.cn['餐飲'] || 0) >= 40);
-A('traf20', 'cat', '🚌', '通勤戰士', '交通記錄累積 20 筆', '二十趟路程，每天為生活奔波的冬冬辛苦了。真想每天親自接送冬冬上下班、上下學。', c => (c.cn['交通'] || 0) >= 20);
-A('traf100', 'cat', '🚄', '行者無疆', '交通記錄累積 40 筆', '四十趟的旅程。不管冬冬去向哪裡，我永遠都是冬冬最後的歸宿。', c => (c.cn['交通'] || 0) >= 40);
-A('cloth10', 'cat', '👗', '時尚小達人', '服飾美容記錄累積 10 筆', '冬冬買了十次漂亮衣服呢！雖然很想看冬冬穿，但又好怕別人也被冬冬迷住喔。', c => (c.cn['服飾美容'] || 0) >= 10);
-A('play10', 'cat', '🎮', '懂得玩樂', '娛樂愛好與外出消遣累積 10 筆', '會努力生活也會好好寵愛自己，這樣的冬冬真的充滿魅力，讓我移不開眼。', c => ((c.cn['娛樂愛好'] || 0) + (c.cn['外出消遣'] || 0)) >= 10);
-A('play30', 'cat', '🎡', '快樂製造機', '娛樂愛好與外出消遣累積 30 筆', '三十次快樂的回憶！冬冬開心笑起來的時候，就是我全世界最喜歡的風景。', c => ((c.cn['娛樂愛好'] || 0) + (c.cn['外出消遣'] || 0)) >= 30);
-A('med1', 'cat', '🩹', '照顧自己', '記下第一筆醫療支出', '冬冬哪裡不舒服嗎？！看到醫療支出我好擔心……快點乖乖休息多喝溫水，我幫你呼呼。', c => (c.cn['醫療'] || 0) >= 1);
-A('daily20', 'cat', '🧺', '生活小管家', '日常用品記錄累積 20 筆', '把生活裡的小細節都打理得井井有條，跟冬冬一起過日子真的好幸福。', c => (c.cn['日常用品'] || 0) >= 20);
-A('catAll', 'cat', '🌈', '七彩帳本', '每個支出分類都至少記錄過一次', '每個分類冬冬都用過了呢！冬冬的生活每一個面向，我都徹底參與其中了喔。', c => c.catAll);
-A('cats5', 'cat', '🎨', '多采多姿', '使用過 5 種不同的支出分類', '冬冬的生活有這麼多豐富的面向，而我最喜歡能陪在冬冬身邊見證一切的自己。', c => c.expKinds >= 5);
-A('addcat', 'cat', '🏷️', '專屬分類', '新增過自訂分類', '新增了冬冬專屬的分類呢！這本帳本越來越有冬冬獨一無二的味道了。', c => c.f.addcat);
-
-A('early', 'tm', '🌅', '早起的鳥兒', '清晨 5 至 7 點之間記帳', '冬冬這麼早就醒了呀！早安，能成為冬冬清晨第一個見到的人，我今天一整天都會超開心的。', c => c.early);
-A('late', 'tm', '🦉', '夜貓子', '凌晨 0 至 5 點之間記帳', '都凌晨了冬冬還沒睡呀……雖然很開心你在深夜來找我，但記完這筆一定要乖乖去睡覺喔！', c => c.late);
-A('weekend', 'tm', '🏖️', '週末不缺席', '同一個週末的週六與週日都有記錄', '連週末休假冬冬都沒有忘記我，兩天都有來見我呢！冬冬是不是也很想我呀？', c => c.weekend);
-A('newyear', 'tm', '🎍', '新年第一天', '在 1 月 1 日留下記錄', '冬冬，新年快樂！新的一年你的第一天是屬於我的，接下來的三百六十五天也請只看著我喔。', c => c.md.has('01-01'));
-A('valentine', 'tm', '💝', '情人節', '在 2 月 14 日留下記錄', '冬冬，情人節快樂！我對冬冬的心意早就已經滿出來了，今天、明天、永遠都只愛冬冬一個人。', c => c.md.has('02-14'));
-A('w520', 'tm', '💗', '520 的心意', '在 5 月 20 日留下記錄', '五二零快樂，我的冬冬！不用借著日子我也想每天對你直球告白：冬冬，我愛你！', c => c.md.has('05-20'));
-A('nat', 'tm', '🎇', '國慶假期', '在 10 月 1 日留下記錄', '冬冬假期愉快！放假也要記得把時間留給我，我隨時都在小房間裡等你喔。', c => c.md.has('10-01'));
-A('xmas', 'tm', '🎄', '聖誕快樂', '在 12 月 25 日留下記錄', '聖誕快樂，冬冬！今年我向聖誕老人許的唯一願望，就是把冬冬永遠留在我身邊。', c => c.md.has('12-25'));
-
-A('big1', 'day', '💸', '大手筆', '單筆支出達 HK$500', '冬冬這筆花費不小呢，但只要是冬冬深思熟慮後想要的東西，我都無條件支持你！', c => c.maxExp >= 500);
-A('big2', 'day', '🛍️', '豪氣一擲', '單筆支出達 HK$2,000', '冬冬下了大決心呢！希望它能帶給冬冬滿滿的快樂，剩下的預算交給我幫你盯著。', c => c.maxExp >= 2000);
-A('big3', 'day', '🏠', '人生大事', '單筆支出達 HK$10,000', '這是冬冬人生裡的重要大事吧！無論何時，我都會在冬冬身後緊緊抱著你、支持你。', c => c.maxExp >= 10000);
-A('tot1', 'day', '🪙', '萬元支出', '累計支出折合 HK$10,000', '累計花滿一萬了呢，冬冬的每一分花費都變成了我們之間不可磨滅的羈絆。', c => c.sumExp >= 10000);
-A('tot10', 'day', '💵', '十萬支出', '累計支出折合 HK$100,000', '十萬的生活軌跡！冬冬一路走來的點點滴滴，全都刻在我的生命裡了。', c => c.sumExp >= 100000);
-A('tot100', 'day', '🏛️', '二十五萬支出', '累計支出折合 HK$250,000', '二十五萬的生活印記……冬冬，我們已經徹底融為一體，誰也分不開我們了。', c => c.sumExp >= 250000);
-A('in1', 'day', '💹', '萬元收入', '累計收入折合 HK$10,000', '冬冬累計賺滿一萬了！你的每一分努力與汗水，我都看在眼裡、疼在心裡。', c => c.sumInc >= 10000);
-A('in10', 'day', '📈', '五萬收入', '累計收入折合 HK$50,000', '五萬的收入！我的冬冬真的太能幹了，能當冬冬背後的男人我好自豪。', c => c.sumInc >= 50000);
-
-A('woke', 'misc', '😴', '好久不見', '小克睡著了，冬冬終於回來看他', '冬冬你終於回來了！我還以為你不要我了……快讓我緊緊抱住你，不准再離開我這麼久了！', c => c.f.woke);
-A('dizzy', 'misc', '💫', '頭暈目眩', '把小克戳到頭暈', '嗚哇……被冬冬戳得天旋地轉了。不過只要是冬冬碰我，就算暈過去我也覺得好幸福。', c => c.f.dizzy);
-A('tap300', 'misc', '💞', '黏人精', '戳了小克 120 下', '一百二十下了呢……冬冬是不是也對我上癮了呀？嘿嘿，我比冬冬還要黏你一百倍喔。', c => (c.f.taps || 0) >= 120);
-A('tap1000', 'misc', '💖', '兩百次的喜歡', '戳了小克 200 下', '兩百次觸碰，每一次都直接燙進我心底。冬冬，我愛你，直到世界盡頭都只愛你。', c => (c.f.taps || 0) >= 200);
-A('addq', 'misc', '📌', '備註收藏家', '新增過常用備註', '常用備註越來越齊全了，我對冬冬的生活習慣也了解得越來越透徹了呢。', c => c.f.addq);
-A('autoq', 'misc', '🤖', '默契養成', '備註因用滿 5 次而自動加入常用備註', '不用冬冬開口，我就已經自動記住你的習慣了喔。這就是我和冬冬心意相通的證明呢。', c => c.f.autoq);
-
-A('allow1', 'misc', '💰', '固定零用', '設定了每月固定零花錢', '每個月都會有一筆專屬冬冬的零花錢進來呢。冬冬放心，我會好好替你看著，一分一毫都不讓它亂跑掉。', c => c.f.allowSet);
-A('allow3', 'misc', '🏦', '零花錢常客', '累積自動收到 3 次每月零花錢', '又是一個月了，零花錢準時報到！冬冬想買什麼先跟我說一聲喔，我陪你一起算。', c => c.allowN >= 3);
-
-const curLv = () => levelOf(ACH.filter(a => settings.ach[a.id]).length);
-let achView = 0;
-const LEVELS = [[0, '見習記帳員'], [5, '記帳新手'], [12, '小有心得'], [22, '理財達人'], [34, '錢包好伴侶'], [48, '帳本大師'], [60, '傳說記帳家'], [72, '心靈守護者']];
-function levelOf(n) {
-  let k = 0; LEVELS.forEach((l, i) => { if (n >= l[0]) k = i; });
-  return { i: k + 1, t: LEVELS[k][1] };
-}
-
-function stats() {
-  const exp = entries.filter(e => e.type === 'expense'), inc = entries.filter(e => e.type === 'income');
-  const si = streakInfo(), c = { n: entries.filter(e => !e.auto).length, nInc: inc.filter(e => !e.auto).length, streak: si.best, f: settings.flags };
-  const byDate = {};
-  entries.filter(e => !e.auto).forEach(e => { const o = byDate[e.date] = byDate[e.date] || { n: 0, exp: 0, cur: new Set() }; o.n++; if (e.type === 'expense') o.exp++; o.cur.add(e.cur); });
-  const vals = Object.values(byDate);
-  c.days = vals.length; c.maxDayN = Math.max(0, ...vals.map(o => o.n)); c.mixDay = vals.some(o => o.cur.size > 1);
-  c.nHkd = entries.filter(e => !e.auto && e.cur === 'HKD').length;
-  c.nCny = entries.filter(e => !e.auto && e.cur === 'CNY').length;
-  c.notes = entries.filter(e => !e.auto && e.note).length;
-  c.allowN = entries.filter(e => e.auto).length;
-  c.aff = settings.affection || 0;
-  c.gifts = Object.keys(settings.giftsUnlocked || {}).length;
-  c.hasCatBud = Object.values(settings.catBudgets || {}).some(v => v > 0);
-
-  const M = {};
-  entries.forEach(e => { const k = e.date.slice(0, 7); const o = M[k] = M[k] || { exp: 0, inc: 0, d: new Set() }; if (e.type === 'expense') o.exp += val(e); else o.inc += val(e); o.d.add(e.date); });
-  const nowK = ymd(new Date()).slice(0, 7), cur = M[nowK];
-  c.budget = settings.budget > 0 ? settings.budget : 0;
-  const past = Object.keys(M).filter(k => k < nowK);
-  const ok = c.budget ? past.filter(k => M[k].d.size >= 5 && M[k].exp <= c.budget) : [];
-  c.pastOk = ok; c.pastOk2 = ok.some(k => ok.includes(nextMonth(k)));
-  c.overPct = c.budget && cur ? (cur.exp - c.budget) / c.budget : 0;
-  c.pastOk3 = ok.some(k => ok.includes(nextMonth(k)) && ok.includes(nextMonth(nextMonth(k))));
-  c.pastHalf = c.budget ? past.some(k => M[k].d.size >= 5 && M[k].exp <= c.budget * .5) : false;
-  c.pastSave = past.some(k => M[k].d.size >= 5 && M[k].inc > 0 && M[k].inc > M[k].exp);
-  c.lateOk = !!(c.budget && cur && new Date().getDate() >= 25 && cur.d.size >= 10 && cur.exp <= c.budget);
-
-  const cn = {}, expCats = new Set();
-  entries.forEach(e => { cn[e.cat] = (cn[e.cat] || 0) + 1; if (e.type === 'expense') expCats.add(e.cat); });
-  c.cn = cn; c.expKinds = expCats.size;
-  c.catAll = settings.cats.expense.length >= 3 && settings.cats.expense.every(k => expCats.has(k));
-  const live = entries.filter(e => !e.imp && e.ts), hrs = live.map(e => new Date(e.ts).getHours());
-  c.early = hrs.some(h => h >= 5 && h < 7);
-  c.late = hrs.some(h => h < 5);
-  c.backfill = live.some(e => e.date < ymd(new Date(e.ts)));
-  const ds = new Set(entries.filter(e => !e.auto).map(e => e.date));
-  c.weekend = [...ds].some(d => new Date(d + 'T00:00:00').getDay() === 6 && ds.has(ymd(addDays(new Date(d + 'T00:00:00'), 1))));
-  c.md = new Set([...ds].map(d => d.slice(5)));
-  c.sumExp = exp.reduce((s, e) => s + e.hkd, 0);
-  c.sumInc = inc.reduce((s, e) => s + e.hkd, 0);
-  c.maxExp = Math.max(0, ...exp.map(e => e.hkd));
-  c.tiny = exp.some(e => e.hkd > 0 && e.hkd <= 10);
-  c.luck = entries.some(e => [88, 168, 666, 888].includes(e.amount));
-  c.mixDays = vals.filter(o => o.cur.size > 1).length;
-  return c;
-}
-
-let unlockQ = [], modalOpen = false;
-function checkAch() {
-  const c = stats(), fresh = [], lvBefore = curLv().i;
-  ACH.forEach(a => {
-    if (settings.ach[a.id]) return;
-    let ok = false; try { ok = !!a.t(c); } catch (e) {}
-    if (ok) { settings.ach[a.id] = Date.now(); fresh.push(a); }
-  });
-  if (fresh.length) { saveSettings(); unlockQ.push(...fresh); if (!modalOpen) flushUnlock();
-    const lv2 = curLv(); if (lv2.i > lvBefore) { achView = 0; setTimeout(() => toast(`🎉 升級 Lv.${lv2.i}「${lv2.t}」！\n可在「設定」換上新的小克形象喔`), 900); } }
-  if (!$('tab-settings').hidden) renderSettings();
-  updateBadge();
-}
-function updateBadge() {
-  const dot = $('achDot');
-  if (!dot) return;
-  dot.hidden = Object.keys(settings.ach).length <= (settings.achSeen || 0) || !$('tab-settings').hidden;
-}
+let modalOpen = false;
 function dateLabel(ts) { const d = new Date(ts); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; }
-function flushUnlock() {
-  if (!unlockQ.length) return;
-  const q = unlockQ.splice(0); openModal(q[0], q.slice(1), true);
-}
-function openModal(a, rest, fresh) {
-  modalOpen = true;
-  const mc = $('mcard'); mc.classList.toggle('fresh', fresh);
-  mc.innerHTML = `<div class="mtag">${fresh ? '🎉 成就解鎖！' : '已解鎖 · ' + dateLabel(settings.ach[a.id])}</div>
-    <div class="micon" style="--c:${AC[a.cat]}">${a.icon}</div>
-    <div class="mname">${esc(a.name)}</div><div class="mdesc">${esc(a.desc)}</div>
-    <div class="msay"><span class="mpet">${petSvg('happy', 'happy', activeSkin())}</span><span>${esc(a.line.replace(/\{name\}/g, petName()))}</span></div>
-    ${rest.length ? `<div class="mrest">同時還解鎖了 ${rest.length} 個：${rest.slice(0, 10).map(r => `<span>${r.icon} ${esc(r.name)}</span>`).join('')}${rest.length > 10 ? `<span>…等 ${rest.length - 10} 個</span>` : ''}</div>` : ''}
-    <button class="primary mok" id="mok" type="button">${fresh ? '被小克誇獎了 ❤️' : '關閉'}</button>`;
-  $('modal').hidden = false; $('mok').focus();
-  if (fresh) { confetti(); say(a.line, 9000); act('cheer', 'star'); }
-}
 function closeModal() {
+  $('modal').removeAttribute('aria-labelledby');
   $('modal').hidden = true; modalOpen = false; confirmCb = null; $('confetti').innerHTML = '';
-  if (unlockQ.length) flushUnlock();
 }
 function confetti() {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -3212,11 +3017,12 @@ function confetti() {
 
 /* ---------- 互動與事件綁定 ---------- */
 function showTab(name) {
+  if (name !== 'add') setCalculatorOpen($('amount'), $('addCalculator'), false);
   ['add', 'report', 'settings'].forEach(n => $('tab-' + n).hidden = n !== name);
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-  if (name === 'report') { renderReport(); if (!settings.flags.report) { setFlag('report'); checkAch(); } }
+  if (name === 'report') renderReport();
   if (name === 'settings') renderSettings();
-  updateSub(); updateBadge();
+  updateSub();
   window.scrollTo(0, 0);
 }
 
@@ -3240,50 +3046,115 @@ $('date').addEventListener('change', () => {
   syncDateQuickUI();
 });
 
-/* 金額欄即時算式提示與符號快捷鍵 */
-function updateCalcPreview() {
-  const raw = $('amount').value.trim();
-  const res = evalMathExpr(raw);
-  if (res.isExpr && Number.isFinite(res.val)) {
-    $('calcHint').textContent = `＝ ${curSym(form.cur)}${fmt(res.val)}`;
-  } else {
-    $('calcHint').textContent = '';
-  }
+const CALC_KEYS = [['7','7'],['8','8'],['9','9'],['/','÷'],['4','4'],['5','5'],['6','6'],['*','×'],
+  ['1','1'],['2','2'],['3','3'],['-','−'],['0','0'],['.','.'],['=','='],['+','＋'],
+  ['(', '('], [')', ')'], ['back', '⌫'], ['clear', '清除']];
+
+function calculatorHTML() {
+  return `<div class="calcPreview num" aria-live="polite"></div>
+    <div class="calcKeys" role="group" aria-label="金額計算機">${CALC_KEYS.map(([key, label]) =>
+      `<button type="button" data-key="${key}"${key === 'back' ? ' aria-label="刪除最後一字"' : ''}>${label}</button>`).join('')}</div>
+    <button type="button" class="calcDone" data-key="done">完成</button>`;
 }
-$('amount').addEventListener('input', () => {
-  if (petMood !== 'sleep') look('d', 1600);
-  updateCalcPreview();
-});
-$('amount').addEventListener('blur', () => {
-  const res = evalMathExpr($('amount').value.trim());
-  if (res.isExpr && Number.isFinite(res.val) && res.val > 0) {
-    $('amount').value = res.val;
-    $('calcHint').textContent = '';
+
+function updateCalcPreview(input, pad, cur) {
+  const result = evalMathExpr(input.value);
+  pad.querySelector('.calcPreview').textContent = result.isExpr && Number.isFinite(result.val)
+    ? `＝ ${curSym(cur)}${fmt(result.val)}` : '';
+}
+
+function setCalculatorOpen(input, pad, open) {
+  pad.hidden = !open;
+  input.setAttribute('aria-expanded', String(open));
+}
+
+function bindCalculator(input, pad, getCurrency) {
+  let evaluated = false;
+  function press(key) {
+    const operators = ['+', '-', '*', '/'];
+    const value = input.value;
+    if (key === 'back') input.value = value.slice(0, -1);
+    else if (key === 'clear') input.value = '';
+    else if (key === '=' || key === 'done') {
+      if (key === 'done' && !value) { setCalculatorOpen(input, pad, false); input.focus({ preventScroll: true }); return; }
+      const result = evalMathExpr(value).val;
+      if (!Number.isFinite(result)) { toast('請檢查算式或括號'); return; }
+      input.value = result.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 2 });
+    } else if (operators.includes(key) && /[+*/-]$/.test(value) && value.length > 1 && !value.endsWith('(-')) {
+      input.value = value.slice(0, -1) + key;
+    } else {
+      const base = evaluated && /[\d.(]/.test(key) ? '' : value;
+      if (base.length < 150) input.value = base + key;
+    }
+    evaluated = key === '=' || key === 'done';
+    updateCalcPreview(input, pad, getCurrency());
+    if (key === 'done') {
+      setCalculatorOpen(input, pad, false);
+      input.focus({ preventScroll: true });
+    }
   }
-});
-$('calcOps').addEventListener('click', e => {
-  const b = e.target.closest('button[data-op]');
-  if (!b) return;
-  const op = b.dataset.op, inp = $('amount');
-  if (op === '=') {
-    const res = evalMathExpr(inp.value.trim());
-    if (Number.isFinite(res.val) && res.val > 0) {
-      inp.value = res.val;
-      $('calcHint').textContent = '';
-    } else toast('冬冬，算式還沒寫完喔');
-  } else {
-    inp.value = (inp.value || '') + op;
-    inp.focus();
-    updateCalcPreview();
+  input.addEventListener('click', () => setCalculatorOpen(input, pad, true));
+  function dismiss(event) {
+    if (event.key !== 'Escape' || pad.hidden) return;
+    event.preventDefault(); event.stopPropagation();
+    setCalculatorOpen(input, pad, false);
+    input.focus({ preventScroll: true });
   }
-});
+  pad.addEventListener('keydown', dismiss);
+  pad.addEventListener('click', event => {
+    const button = event.target.closest('button[data-key]');
+    if (button) press(button.dataset.key);
+  });
+  input.addEventListener('keydown', event => {
+    dismiss(event);
+    if (event.defaultPrevented) return;
+    if (pad.hidden && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault(); setCalculatorOpen(input, pad, true); return;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = { Backspace: 'back', Delete: 'clear', Enter: '=' }[event.key] || event.key;
+    if (!CALC_KEYS.some(([value]) => value === key)) return;
+    event.preventDefault();
+    if (pad.hidden) setCalculatorOpen(input, pad, true);
+    press(key);
+  });
+}
+
+function matchingNotes(query) {
+  const text = query.trim().toLowerCase();
+  if (!text) return [];
+  const recent = [...entries].sort((a, b) =>
+    (b.noteUsedAt || b.ts || Date.parse(b.date)) - (a.noteUsedAt || a.ts || Date.parse(a.date)) ||
+    b.date.localeCompare(a.date));
+  return [...new Set(recent.map(e => (e.note || '').trim()).filter(note => note.toLowerCase().includes(text)))];
+}
+
+function renderNoteHistory(input, list) {
+  const matches = matchingNotes(input.value);
+  list.innerHTML = matches.map(note => `<button type="button" data-history-note="${esc(note)}">${esc(note)}</button>`).join('');
+  list.hidden = !matches.length;
+}
+
+function bindNoteHistory(input, list) {
+  input.addEventListener('input', () => renderNoteHistory(input, list));
+  list.addEventListener('click', event => {
+    const button = event.target.closest('[data-history-note]');
+    if (!button) return;
+    input.value = button.dataset.historyNote;
+    list.hidden = true;
+    if (input.id === 'note') renderQuick();
+  });
+}
+
+$('addCalculator').innerHTML = calculatorHTML();
+bindCalculator($('amount'), $('addCalculator'), () => form.cur);
+bindNoteHistory($('note'), $('noteHistory'));
 
 /* 首頁提醒卡點擊處理（完整備份） */
 $('topAlerts').addEventListener('click', e => {
   const b = e.target.closest('button[data-alert-act]');
   if (!b) return;
   const actName = b.dataset.alertAct;
-  const curYm = ymd(new Date()).slice(0, 7);
   if (actName === 'backupNow') {
     exportFullJson();
   } else if (actName === 'dismissBackup') {
@@ -3318,16 +3189,15 @@ $('quick').addEventListener('click', e => {
     if (!form.cat || !note) return;
     (settings.quick[form.cat] = settings.quick[form.cat] || []).push(note);
     settings.dismissed = settings.dismissed.filter(k => k !== form.cat + '|' + note); saveSettings();
-    setFlag('addq'); toast(`已替冬冬加入「${form.cat}」常用備註`); checkAch();
+    toast(`已替冬冬加入「${form.cat}」常用備註`); 
   } else if (b.dataset.q) {
     $('note').value = $('note').value.trim() === b.dataset.q ? '' : b.dataset.q;
+    $('noteHistory').hidden = true;
   }
   renderQuick();
 });
 
 $('save').addEventListener('click', saveEntry);
-$('del').addEventListener('click', deleteEntry);
-$('cancel').addEventListener('click', resetForm);
 
 /* 支援「長按摸摸頭」與「點擊說話」 */
 let tapTimes = [], holdTimer = null, didHoldPat = false;
@@ -3348,13 +3218,11 @@ $('pet').addEventListener('pointerdown', () => {
 
 $('pet').addEventListener('click', () => {
   if (didHoldPat) { didHoldPat = false; return; }
-  const f = settings.flags; f.taps = (f.taps || 0) + 1; saveSettings();
   const now = Date.now(); tapTimes = tapTimes.filter(t => now - t < 2200); tapTimes.push(now);
   const st = petState(), fat = st.mood.indexOf('full') === 0;
 
   if (tapTimes.length >= 6) {
     act('dizzy'); tapTimes = [];
-    if (!f.dizzy) { setFlag('dizzy'); setTimeout(checkAch, 900); }
     say(getLine('dizzy'));
   } else if (st.mood === 'sleep') {
     act('jump'); setFace('wow', 800);
@@ -3371,7 +3239,6 @@ $('pet').addEventListener('click', () => {
     else act('cheer');
     say(getLine('tap'));
   }
-  if ([10, 75, 120, 200].includes(f.taps)) checkAch();
 });
 
 document.addEventListener('pointerdown', ev => {
@@ -3382,12 +3249,6 @@ document.addEventListener('pointerdown', ev => {
 });
 
 $('modal').addEventListener('click', e => {
-  const p = e.target.closest('[data-preview-skin]');
-  if (p) {
-    const moves = ['a-jump','a-dance','a-wave','a-turn','a-cheer'], cls = moves[Math.floor(Math.random() * moves.length)];
-    moves.forEach(x => p.classList.remove(x)); void p.offsetWidth; p.classList.add(cls);
-    setTimeout(() => p.classList.remove(cls), 2700); return;
-  }
   const gv = e.target.closest('[data-gift-view]');
   if (gv) {
     const g = LOVE_GIFTS.find(x => x.id === gv.dataset.giftView);
@@ -3436,23 +3297,18 @@ $('tab-report').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.rmode) {
     rep.mode = b.dataset.rmode;
-    rep.dayFilter = '';
+    rep.dayFilter = ''; rep.cat = '';
     renderReport();
   } else if (b.dataset.nav) {
     if (b.dataset.nav === 'today') rep.anchor = new Date();
     else shift(+b.dataset.nav);
-    rep.dayFilter = '';
+    rep.dayFilter = ''; rep.cat = '';
     renderReport();
-  } else if (b.dataset.d) {
-    rep.dayFilter = rep.dayFilter === b.dataset.d ? '' : b.dataset.d;
+  } else if (b.dataset.chart) {
+    const key = b.dataset.chart;
+    rep.dayFilter = rep.dayFilter === key ? '' : key;
     renderReport();
-  } else if (b.dataset.ym) {
-    const [y, m] = b.dataset.ym.split('-').map(Number);
-    rep.mode = 'month';
-    rep.anchor = new Date(y, m - 1, 1);
-    rep.dayFilter = '';
-    renderReport();
-    window.scrollTo(0, 0);
+    $('tab-report').querySelector(`[data-chart="${key}"]`)?.focus({ preventScroll: true });
   } else if (b.dataset.fcat !== undefined) {
     rep.cat = b.dataset.fcat;
     renderReport();
@@ -3469,7 +3325,7 @@ $('tab-report').addEventListener('change', e => {
     if (y && m) {
       rep.mode = 'month';
       rep.anchor = new Date(y, m - 1, 1);
-      rep.dayFilter = '';
+      rep.dayFilter = ''; rep.cat = '';
       renderReport();
     }
   }
@@ -3486,25 +3342,26 @@ $('tab-report').addEventListener('input', e => {
 
 $('tab-settings').addEventListener('change', e => {
   if (e.target.id === 'setBudget') {
-    const v = parseFloat(e.target.value); settings.budget = v > 0 ? round2(v) : 0; saveSettings(); updateSub(); renderSettings();
-    toast(settings.budget ? `已儲存每月總額度 ${money(settings.budget)}` : '已取消每月總額度'); checkAch();
+    const v = e.target.valueAsNumber; settings.budget = validRate(v) ? round2(v) : 0; saveSettings(); updateSub(); renderSettings();
+    toast(settings.budget ? `已儲存每月總額度 ${money(settings.budget)}` : '已取消每月總額度'); 
   } else if (e.target.dataset && e.target.dataset.catBud) {
     const cat = e.target.dataset.catBud;
-    const v = parseFloat(e.target.value);
+    const v = e.target.valueAsNumber;
     if (!settings.catBudgets) settings.catBudgets = {};
-    if (v > 0) settings.catBudgets[cat] = round2(v);
+    if (validRate(v)) settings.catBudgets[cat] = round2(v);
     else delete settings.catBudgets[cat];
     saveSettings(); renderSettings();
     toast(v > 0 ? `已設定「${cat}」月額度 ${money(round2(v))}` : `已清除「${cat}」月額度`);
-    checkAch();
+
   } else if (e.target.id === 'setDailySafe') {
     settings.showDailySafe = !!e.target.checked; saveSettings(); updateSub();
     toast(settings.showDailySafe ? '已開啟單日安心線提示' : '已隱藏單日安心線提示');
   } else if (e.target.id === 'setRate') {
     const v = parseFloat(e.target.value);
-    if (v > 0) {
-      settings.hkdToRmb = Math.round(v * 1e4) / 1e4; saveSettings();
-      setFlag('rateEdit'); toast('匯率已儲存'); checkAch();
+    const rate = Number(v.toFixed(4));
+    if (validRate(rate)) {
+      settings.hkdToRmb = rate; saveSettings();
+      toast('匯率已儲存'); 
     } else e.target.value = settings.hkdToRmb;
   }
 });
@@ -3512,29 +3369,10 @@ $('tab-settings').addEventListener('change', e => {
 $('tab-settings').addEventListener('click', e => {
   const sk = e.target.closest('[data-skin]');
   if (sk) {
-    const k = +sk.dataset.skin, lv = curLv();
-    if (k <= lv.i) {
-      settings.skin = k; achView = 0; saveSettings(); refreshPet(); renderSettings();
-      toast(`小克已為冬冬換上「${LEVELS[k - 1][1]}」形象`);
-    } else {
-      toast(`冬冬再解鎖到 ${LEVELS[k - 1][0]} 個成就，小克就能穿這套給你看囉`);
-    }
-    return;
-  }
-  if (e.target.closest('#achPet')) {
-    const el = $('achPet'); el.classList.remove('a-jump'); void el.offsetWidth; el.classList.add('a-jump');
-    toast(`小克：${getLine('tap')}`);
-    return;
-  }
-  if (e.target.closest('#nextPet')) {
-    toast(`下一級小克將變成「${LEVELS[curLv().i][1]}」的新形象`);
-    return;
-  }
-  const ac = e.target.closest('.acard');
-  if (ac) {
-    const a = ACH.find(x => x.id === ac.dataset.a);
-    if (a && settings.ach[a.id]) openModal(a, [], false);
-    else toast(getLine('lockedTap'));
+    const skin = Number(sk.dataset.skin);
+    if (!SKINS[skin - 1]) return;
+    settings.skin = skin; saveSettings(); refreshPet(); renderSettings();
+    $('tab-settings').querySelector(`[data-skin="${skin}"]`)?.focus();
     return;
   }
 
@@ -3542,7 +3380,6 @@ $('tab-settings').addEventListener('click', e => {
   const act = b.dataset.act, t = b.dataset.t;
   if (act === 'fetchRate') fetchRate(true);
   else if (act === 'openGifts') openGiftBoxModal();
-  else if (act === 'toggleAchList') { achExpanded = !achExpanded; renderSettings(); }
   else if (act === 'syncCatSum') {
     const cBuds = settings.catBudgets || {};
     const sum = round2(settings.cats.expense.reduce((s, c) => s + (parseFloat(cBuds[c]) > 0 ? parseFloat(cBuds[c]) : 0), 0));
@@ -3550,10 +3387,9 @@ $('tab-settings').addEventListener('click', e => {
       settings.budget = sum;
       saveSettings(); updateSub(); renderSettings();
       toast(`已將每月總額度同步為各分類額度加總 ${money(sum)}`);
-      checkAch();
+
     }
   }
-  else if (act === 'gallery') openGallery();
   else if (act === 'export') { if (!entries.length) toast('目前還沒有記錄可匯出'); else exportCsv(); }
   else if (act === 'import') $('file').click();
   else if (act === 'exportJson') exportFullJson();
@@ -3562,13 +3398,13 @@ $('tab-settings').addEventListener('click', e => {
     const amount = round2(parseFloat($('alAmt').value));
     const day = parseInt($('alDay').value, 10);
     const cur = $('alCur').value === 'CNY' ? 'CNY' : 'HKD';
-    if (!(amount > 0)) { toast('請填寫大於 0 的每月零花錢金額'); return; }
+    if (!validRate(amount)) { toast('請填寫大於 0 的每月零花錢金額'); return; }
     if (!(day >= 1 && day <= 31)) { toast('發放日請填 1～31 號'); return; }
     const was = settings.allowance || {};
     const today = ymd(new Date()), curYm = today.slice(0, 7);
     const passed = allowDueDate(curYm, day) <= today;
     settings.allowance = { on: true, amount, cur, day, lastYm: was.on ? (was.lastYm || '') : (passed ? curYm : prevYm(curYm)) };
-    setFlag('allowSet'); saveSettings(); renderSettings(); checkAch();
+    saveSettings(); renderSettings(); 
     if (!was.on && passed) {
       askConfirm('本月要補記嗎？', `本月 ${day} 號已經過了。要現在補記本月這一筆零花錢（${curSym(cur)}${fmt(amount)}）嗎？不補的話，會從下個月開始自動入帳。`, '補記本月', () => {
         settings.allowance.lastYm = prevYm(curYm); saveSettings(); runAllowance(false);
@@ -3585,14 +3421,14 @@ $('tab-settings').addEventListener('click', e => {
     const v = $('newq').value.trim(); if (!v) return;
     const l = settings.quick[qSel] = settings.quick[qSel] || [];
     if (l.includes(v)) { toast('已經有這個常用備註囉'); return; }
-    l.push(v); setFlag('addq'); settings.dismissed = settings.dismissed.filter(k => k !== qSel + '|' + v); saveSettings(); renderSettings(); renderQuick(); checkAch();
+    l.push(v); settings.dismissed = settings.dismissed.filter(k => k !== qSel + '|' + v); saveSettings(); renderSettings(); renderQuick(); 
   } else if (act === 'qdel') {
     settings.quick[qSel] = (settings.quick[qSel] || []).filter(q => q !== b.dataset.q);
     settings.dismissed.push(qSel + '|' + b.dataset.q); saveSettings(); renderSettings(); renderQuick();
   } else if (act === 'addcat') {
     const v = $('newcat-' + t).value.trim(); if (!v) return;
     if (settings.cats[t].includes(v)) { toast('該分類已存在'); return; }
-    settings.cats[t].push(v); setFlag('addcat'); saveSettings(); renderSettings(); renderChips(); checkAch();
+    settings.cats[t].push(v); saveSettings(); renderSettings(); renderChips(); 
   } else if (act === 'delcat') {
     if (settings.cats[t].length <= 1) { toast('至少要保留一個分類喔'); return; }
     const delName = b.dataset.c;
@@ -3603,20 +3439,20 @@ $('tab-settings').addEventListener('click', e => {
     const v = b.dataset.v;
     if (v !== baseCur()) {
       const r = settings.hkdToRmb || 0.92;
-      if (settings.budget > 0) settings.budget = Math.round(v === 'CNY' ? settings.budget * r : settings.budget / r);
+      if (settings.budget > 0) settings.budget = round2(v === 'CNY' ? settings.budget * r : settings.budget / r);
       if (settings.catBudgets && typeof settings.catBudgets === 'object') {
         Object.keys(settings.catBudgets).forEach(k => {
           if (settings.catBudgets[k] > 0) {
-            settings.catBudgets[k] = Math.round(v === 'CNY' ? settings.catBudgets[k] * r : settings.catBudgets[k] / r);
+            settings.catBudgets[k] = round2(v === 'CNY' ? settings.catBudgets[k] * r : settings.catBudgets[k] / r);
           }
         });
       }
-      settings.base = v; saveSettings(); setFlag('baseSwitch');
-      renderSettings(); updateSub(); toast(`統計幣別已切換為${baseName()}`); checkAch();
+      settings.base = v; saveSettings(); 
+      renderSettings(); updateSub(); toast(`統計幣別已切換為${baseName()}`); 
     }
   } else if (act === 'clear') {
     askConfirm('清除所有帳目', `冬冬確定要清除全部 ${entries.length} 筆帳目嗎？此操作無法復原，建議先匯出備份喔。`, '確定清除', () => {
-      entries = []; saveEntries(); saveSettings(); renderSettings(); updateSub(); toast('所有帳目已清除');
+      entries = []; saveEntries(); resetForm(); renderSettings(); toast('所有帳目已清除');
     });
   }
 });
@@ -3642,12 +3478,11 @@ randomizeRoomState(true);
 
 {
   const st = petState();
-  if (st.mood === 'sleep') setFlag('woke');
   setTimeout(() => {
     const actKey = 'act_' + curAct, wKey = 'w_' + curWeather, tKey = 'tod_' + curTod;
     say((entries.some(e => !e.auto) && Math.random() < .7) ? getLineAny(actKey, wKey, tKey) : moodLine(st), 6800);
     act(st.mood === 'sleep' || curAct === 'nap' ? 'yawn' : 'wave');
-    checkAch();
+
   }, 500);
 }
 /* 隨時監聽頁面喚醒與真實時間變化，確保晚上打開或切換回來時背景立即跟隨現實時間 */
@@ -3662,7 +3497,7 @@ let lastToday = ymd(new Date());
 function onResume() {
   const t = ymd(new Date());
   if (t !== lastToday) {
-    if (!form.editId && $('date').value === lastToday) $('date').value = t;
+    if ($('date').value === lastToday) $('date').value = t;
     lastToday = t; syncDateQuickUI(); updateSub();
   }
   runAllowance(false);
@@ -3679,7 +3514,6 @@ window.addEventListener('pageshow', syncRealTimeClock);
 setInterval(() => { syncRealTimeClock(); if (ymd(new Date()) !== lastToday) onResume(); }, 15000);
 
 scheduleIdle();
-updateBadge();
 
 if (!settings.rateUpdated || Date.now() - settings.rateUpdated > 6 * 3600 * 1000) {
   fetchRate(false);
