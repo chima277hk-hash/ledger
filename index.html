@@ -10,7 +10,7 @@
 <meta name="application-name" content="小克記帳">
 <meta name="theme-color" content="#232538">
 <link rel="manifest" href="manifest.json">
-<title>小克記帳</title>
+<title>我錢呢</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#FBF9F6;color:#232536;font:16px/1.45 -apple-system,"PingFang HK","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
@@ -80,6 +80,38 @@ h1{font-size:24px;margin:0;font-weight:800;letter-spacing:.04em}
   right:28px;top:38px;width:48px;height:36px;
   background:radial-gradient(circle, rgba(120,210,255,.38) 0%, rgba(120,210,255,.08) 60%, transparent 78%);
 }
+.petRoom[data-scene]:not([data-scene="room"]) .roomGlow{display:none}
+.scenePicker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.scenePicker button[aria-pressed="true"]{border-color:#D95367;background:#FFF1F4}
+.scenePicker button{min-height:44px}
+.sceneProp{transform-box:fill-box;transform-origin:center}
+.sceneProp.chop{animation:sceneChop .55s steps(2,end) infinite}
+.sceneProp.sway{animation:sceneSway 1.35s ease-in-out infinite alternate}
+.sceneProp.lift{animation:sceneLift .9s ease-in-out infinite alternate}
+.sceneProp.glow{animation:sceneGlow 1.3s ease-in-out infinite alternate}
+.sceneProp.roll{animation:sceneRoll 1.25s ease-in-out infinite alternate}
+.sceneProp.tap{animation:sceneTap .65s steps(2,end) infinite alternate}
+@keyframes sceneChop{50%{transform:translateY(-3px) rotate(-14deg)}}
+@keyframes sceneSway{to{transform:rotate(14deg) translateX(1px)}}
+@keyframes sceneLift{to{transform:translateY(-3px)}}
+@keyframes sceneGlow{to{opacity:.45}}
+@keyframes sceneRoll{to{transform:translateX(4px) rotate(18deg)}}
+@keyframes sceneTap{to{transform:translate(2px,-1px)}}
+@media(prefers-reduced-motion:reduce){.sceneProp{animation:none!important}}
+
+.petRoom[data-scene]:not([data-scene="room"]) > .pet{
+  position:absolute;left:var(--pet-x,50%);top:var(--pet-y,92%);
+  width:58%;translate:-50% -100%;
+}
+.petRoom .pet[data-pose="sit"] svg{transform:translateY(12%) scaleY(.86);transform-origin:center bottom}
+.petRoom .pet[data-pose="sit"] :is(.lg1,.lg2){transform:translateY(-1px)}
+.petRoom .pet[data-pose="lean"] svg{rotate:8deg;transform-origin:center bottom}
+.petRoom .pet[data-pose="reach"] .aR{transform:translate(1px,-2px) rotate(-22deg);transform-box:fill-box;transform-origin:left bottom}
+.petRoom .pet[data-pose="hang"] svg{transform:translateY(-6%) scaleY(1.06);transform-origin:center bottom}
+.petRoom .pet[data-pose="hang"] .aR{transform:translate(-3px,-5px) rotate(-65deg) scaleX(2);transform-box:fill-box;transform-origin:left bottom}
+.petRoom .pet[data-pose="ride"] svg{rotate:-8deg;transform-origin:center bottom}
+.petRoom .pet[data-pose="walk"] :is(.lg1,.lg2){animation:step .42s linear infinite}
+.petRoom .pet[data-pose="walk"] .lg2{animation-delay:-.21s}
 .roomBg{
   position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;z-index:1;
 }
@@ -160,6 +192,10 @@ body.cny #amount:focus{border-bottom-color:#F3C262}
 
 .amountRow input[readonly],.editAmountBox input[readonly]{cursor:pointer}
 #amount::placeholder{font-size:24px}
+.calculatorDialog{margin-top:12px;padding:12px;border-radius:16px;background:#252840;color:#fff}
+.calculatorDialog input{width:100%;text-align:right;background:transparent;color:#fff;border:1px solid #A19CB0;border-radius:10px;padding:8px;font:700 24px/1.2 system-ui}
+.calculatorDialog .calcPreview{overflow-wrap:anywhere}
+.calculatorCancel{width:100%;margin-top:8px;min-height:42px}
 .calcDone{display:block;width:100%;min-height:42px;margin-top:6px;border:0;border-radius:10px;background:#FFF4EC;color:#342A3A;font-weight:700}
 .calcKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .calcKeys button{min-height:42px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;touch-action:manipulation}
@@ -433,7 +469,6 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .pbar{height:9px;border-radius:999px;overflow:hidden}
 .pbar i{display:block;height:100%;border-radius:inherit}
-.giftEmoji{display:grid;place-items:center;line-height:1;margin:auto}
 .gskin{background:#FBF9F6;border:1px solid #EDE6DF;border-radius:12px;padding:10px 6px;min-width:0}
 .gskin .pet{width:92px;margin:0 auto;display:block}
 .gskin b,.gskin i{display:block}.gskin b{font-size:13px}.gskin i{font-size:11px;color:#726E80;font-style:normal}
@@ -514,6 +549,7 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
         </div>
       </div>
       <div class="petCareBar">
+        <button class="sceneBtn" id="sceneBtn" type="button" aria-label="選擇場景" aria-haspopup="dialog">小克房間</button>
         <button class="sceneBtn" id="weatherBtn" type="button" aria-label="切換窗外天氣">✨ <span id="weatherName">晴空</span></button>
         <button class="sceneBtn" id="actBtn" type="button" aria-label="切換小克正在做的事">🐾 <span id="actName">乖乖等冬冬</span></button>
         <button class="cookieBtn" id="feedCookie" type="button">🍪 餅乾 <b id="cookieCnt">0</b></button>
@@ -528,9 +564,8 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
       </div>
       <div class="amountRow">
         <span id="sym">HK$</span>
-        <input id="amount" type="text" inputmode="none" readonly placeholder="點按輸入金額" aria-label="金額，點按開啟計算機" aria-controls="addCalculator" aria-expanded="false">
+        <input id="amount" type="text" inputmode="none" readonly placeholder="點按輸入金額" aria-label="金額，點按開啟計算機" aria-haspopup="dialog">
       </div>
-      <div id="addCalculator" hidden></div>
     </div>
     <div class="body">
       <div id="topAlerts"></div>
@@ -917,7 +952,6 @@ function setCur(c) {
   form.cur = c;
   mark($('curSeg'), c);
   $('sym').textContent = curSym(c);
-  updateCalcPreview($('amount'), $('addCalculator'), c);
   document.body.classList.toggle('cny', c === 'CNY');
 }
 
@@ -1000,8 +1034,6 @@ function renderTopAlerts() {
 
 function resetForm() {
   $('amount').value = ''; $('note').value = '';
-  setCalculatorOpen($('amount'), $('addCalculator'), false);
-  updateCalcPreview($('amount'), $('addCalculator'), form.cur);
   $('date').value = ymd(new Date());
   syncDateQuickUI();
   updateSub(); renderQuick(); renderNoteHistory($('note'), $('noteHistory'));
@@ -1336,7 +1368,7 @@ function renderReport() {
 
 /* ---------- 設定頁面 ---------- */
 let qSel = null;
-const SKINS = ['原味小克', '暖暖圍巾', '貓貓小克', '女僕小克', '星光魔法師', '迷你偵探', '小克王者', '守護天使'];
+const SKINS = ['原味小克', '暖暖圍巾', '貓貓小克', '女僕小克', '星光魔法師', '迷你偵探', '小克王者', '守護天使', '垂耳兔兔', '奶油小羊', '桃花和服', '海軍水手', '午後園丁', '午夜蝙蝠', '熊熊睡衣', '橘狐斗篷'];
 function renderSettings() {
   const upd = settings.rateUpdated ? new Date(settings.rateUpdated).toLocaleString('zh-HK', { hour12: false }) : '尚未自動更新';
   const tags = t => settings.cats[t].map(c => `<span class="tag">${esc(c)}<button type="button" data-act="delcat" data-t="${t}" data-c="${esc(c)}" aria-label="刪除 ${esc(c)}">×</button></span>`).join('');
@@ -2199,6 +2231,61 @@ function outfitSvg(lv, g) {
         + `<g class="tw">${pr(x0 - 3, 1, 1, 3, PY) + pr(x0 - 4, 2, 3, 1, PY)}</g>`;
       break;
   }
+  if (lv >= 9) {
+    const y = Math.max(1, top);
+    const paint = (color, ...boxes) => boxes.map(([x, yy, w, h]) => pr(cx+x, yy, w, h, color)).join('');
+    switch (lv) {
+ 
+      case 9: // 垂耳兔兔
+        back = paint('#AD799B',[-8,1,4,8],[5,0,4,9],[-9,5,2,5],[8,4,2,6])
+          +paint('#FCE6EF',[-7,0,4,5],[4,0,4,5],[-8,3,3,6],[6,3,3,6])
+          +paint('#EEAECF',[-7,4,1,4],[7,4,1,4]);
+        front = paint('#FCE6EF',[-6,0,12,2],[-5,bottom-2,10,2])
+          +paint('#B56C94',[-3,bottom-2,6,1])+paint('#FFF9FB',[-1,bottom-2,2,2]);
+        break;
+      case 10: // 奶油小羊
+        back = paint('#B08B78',[-10,y+1,4,3],[6,y+1,4,3]);
+        front = paint('#E4C7A0',[-7,1,14,3],[-8,2,3,3],[5,2,3,3],[-6,bottom-2,12,2])
+          +paint('#FFF6D9',[-5,0,4,3],[-1,0,4,4],[3,1,4,2],[-5,bottom-2,10,1])
+          +paint('#C98E9B',[-9,y+2,2,1],[7,y+2,2,1])+paint('#C9A563',[-1,bottom-1,2,1]);
+        break;
+      case 11: // 桃花和服
+        front = paint('#715279',[-7,bottom-4,14,4],[-6,0,10,1])
+          +paint('#BA7EA0',[-6,bottom-4,12,2],[-5,bottom-2,10,2])
+          +paint('#FBE1D9',[-4,bottom-4,2,1],[-2,bottom-3,2,1],[0,bottom-2,1,1],[4,1,5,1],[6,0,1,4])
+          +paint('#F4BD73',[-6,bottom-1,12,1],[6,1,1,1],[8,3,1,2]);
+        break;
+      case 12: // 海軍水手
+        front = paint('#F7FCFF',[-6,0,12,3],[-8,3,16,1],[-7,bottom-3,14,3])
+          +paint('#254B89',[-7,3,14,1],[-5,bottom-3,2,2],[3,bottom-3,2,2],[-2,bottom-1,4,1])
+          +paint('#DF5869',[-1,bottom-3,2,2],[-1,1,2,1]);
+        break;
+      case 13: // 午後園丁
+        front = paint('#A96D43',[-7,1,14,2],[-9,3,18,1])+paint('#E7BB75',[-6,0,12,2],[-8,3,16,1])
+          +paint('#4D956D',[-6,bottom-4,2,3],[4,bottom-4,2,3],[-6,bottom-2,12,2],[4,1,3,2])
+          +paint('#FFF1AA',[-5,bottom-2,1,1],[4,bottom-2,1,1],[5,1,1,1]);
+        break;
+      case 14: // 午夜蝙蝠
+        back = paint('#44335E',[-12,y+2,3,5],[-10,y+3,3,7],[-8,y+5,3,6],[9,y+2,3,5],[7,y+3,3,7],[5,y+5,3,6]);
+        front = paint('#51416E',[-7,0,2,4],[5,0,2,4],[-6,bottom-2,12,2])
+          +paint('#A77DCE',[-6,1,1,2],[5,1,1,2],[-2,bottom-2,4,1])+paint('#FFF0DB',[-3,bottom-3,1,1],[2,bottom-3,1,1]);
+        break;
+      case 15: // 熊熊睡衣
+        back = paint('#906343',[-9,0,5,4],[4,0,5,4]);
+        front = paint('#C99467',[-8,1,3,2],[5,1,3,2],[-7,y,14,2],[-7,bottom-2,14,2])
+
+          +paint('#F3C89D',[-7,1,2,1],[5,1,2,1],[-4,bottom-2,8,1])+paint('#FCDFB6',[-1,bottom-1,2,1]);
+        break;
+      case 16: // 橘狐斗篷
+        back = paint('#A55344',[-9,1,4,4],[5,1,4,4],[8,9,5,4])
+          +paint('#DF8D57',[-8,0,2,5],[6,0,2,5],[8,10,4,3])
+          +paint('#FFF2D9',[11,9,2,3]);
+        front = paint('#E7955A',[-6,1,12,2],[-7,bottom-3,14,3])
+          +paint('#FFF0D8',[-7,2,2,1],[5,2,2,1],[-4,bottom-3,8,1],[-2,bottom-2,4,1])
+          +paint('#A75145',[-5,bottom-1,10,1],[-1,bottom-2,2,1]);
+        break;
+    }
+  }
   return { back, front };
 }
 function petSvg(mood, face, lv) {
@@ -2251,6 +2338,104 @@ const ROOM_ACTS = [
   { id: 'drink',   icon: '☕', name: '喝熱可可', face: 'grin' }
 ];
 
+const SCENE_PALETTE = { d:'#302837', t:'#795047', a:'#C48762', w:'#FFF2D9',
+  s:'#BAC8DC', b:'#66AFC8', r:'#DE6575', o:'#F3BD5D', g:'#529278', l:'#A6C779', p:'#CB95CE' };
+const EXTRA_SCENES = [["kitchen","暖光廚房","#AD8176","#674B50","6,7,56,29,a 8,9,52,24,w 10,11,48,20,b 12,13,8,15,a 23,13,8,15,a 34,13,8,15,a 45,13,12,15,a 9,33,51,3,d 6,38,56,11,t 8,38,51,3,w",[["切菜","chop","40,38,17,5,a 44,38,5,3,o 46,37,2,1,g 48,31,8,2,s 55,30,4,2,d","think"],["翻炒","sway","41,37,13,6,d 54,37,6,2,d 43,37,3,2,o 49,36,3,2,g 46,31,2,3,w","grin"],["攪湯","sway","42,38,13,7,r 40,37,17,2,s 48,32,2,7,a 53,30,1,3,w","think"],["揉麵","chop","40,39,18,5,a 44,37,10,5,w 43,35,13,2,t 41,35,2,2,d","happy"],["烤吐司","lift","43,38,13,7,s 46,34,7,6,a 47,34,5,3,w 55,41,2,1,r","wow"],["盛飯","lift","42,40,15,3,b 45,43,9,2,b 45,37,9,3,w 54,35,5,1,t","grin"]]],
+  ["study","燈下書房","#555172","#433648","5,8,21,27,d 7,10,17,22,a 9,11,3,8,r 13,10,3,9,b 17,13,5,6,g 8,20,15,2,t 10,24,4,6,p 16,23,3,8,w 43,11,16,10,d 45,13,12,6,w 43,41,18,3,t 45,44,2,6,a 57,44,2,6,a",[["翻書","sway","41,38,9,6,w 51,38,8,6,w 49,39,2,5,t 43,40,5,1,s 53,40,4,1,s","think"],["寫筆記","tap","42,37,13,7,w 43,39,8,1,s 43,41,7,1,s 51,34,8,1,o 58,34,1,1,d","think"],["打字","tap","42,33,15,9,d 44,34,11,6,b 46,36,7,1,w 39,43,20,2,s","cool"],["整理藏書","lift","43,40,13,4,r 45,36,12,4,b 42,32,13,4,g 44,33,2,2,w","happy"],["查看地圖","sway","42,33,15,10,w 45,35,3,5,g 48,39,5,2,b 52,35,2,6,r","think"],["封信","chop","41,39,16,5,w 47,39,4,3,r 48,34,3,5,t 47,34,5,2,o","happy"]]],
+  ["metro","地鐵車廂","#526579","#344156","0,1,68,6,s 0,35,68,8,d 5,10,20,15,d 7,12,16,10,b 8,15,14,2,w 41,9,22,21,d 43,11,18,16,b 44,18,16,2,w 4,33,15,6,b 5,38,14,3,d 29,6,2,38,o 56,6,1,4,w 54,9,5,2,w",[["扶著吊環","sway","44,22,1,8,o 42,29,5,1,o 42,30,1,4,o 46,30,1,4,o 43,34,3,1,o","happy"],["查看路線","tap","43,33,16,8,w 45,37,12,1,b 48,36,2,3,r 54,36,2,3,g","think"],["刷交通卡","tap","47,36,12,10,s 49,37,8,2,g 43,31,8,5,o 44,32,4,1,w","cool"],["戴耳機聽歌","lift","21,22,26,2,d 20,24,3,8,b 46,24,3,8,b 52,29,2,6,p 53,29,4,1,p","sing"],["看窗外燈光","roll","45,15,4,2,w 51,17,7,2,o 49,21,5,2,w","wow"],["拉旅行箱","roll","49,37,11,9,r 50,32,1,5,s 46,32,5,1,s 51,45,2,2,d 57,45,2,2,d","grin"]]],
+  ["park","樹蔭公園","#74A7A6","#527852","0,29,68,24,g 0,43,68,7,a 9,12,3,21,t 2,7,19,15,g 4,7,13,7,l 55,9,3,23,t 48,4,18,16,g 49,4,10,6,l 48,35,17,4,t 50,39,2,4,d 61,39,2,4,d",[["放風箏","sway","52,22,4,2,r 50,24,8,4,p 52,28,4,2,r 54,30,1,5,w 51,34,4,1,w 50,35,1,4,w","wow"],["滑滑板","roll","22,46,25,2,d 24,48,3,2,s 43,48,3,2,s 23,45,22,1,r","grin"],["丟飛盤","roll","47,31,12,2,o 49,30,8,1,w","grin"],["吹泡泡","lift","46,34,3,5,o 50,30,5,5,b 51,31,2,1,w 57,24,4,4,b 58,25,1,1,w","wow"],["觀鳥","sway","44,32,9,4,d 44,33,3,4,b 50,33,3,4,b 57,21,4,2,t 61,21,2,1,o","think"],["野餐","lift","42,43,19,4,r 44,44,2,2,w 50,44,2,2,w 55,44,2,2,w 47,38,8,5,a 49,39,4,1,g","happy"]]],
+  ["cafe","街角咖啡店","#A97974","#5C3C44","4,5,25,23,d 6,7,21,17,b 7,8,6,15,w 17,8,1,15,w 42,9,20,12,d 43,10,18,9,g 45,12,13,1,w 46,15,9,1,w 41,42,21,3,t 45,45,2,5,a 57,45,2,5,a",[["手沖咖啡","sway","44,34,9,5,s 52,35,5,1,s 56,36,1,3,w 53,41,7,3,a","think"],["倒牛奶","sway","44,32,8,5,s 50,37,1,3,w 48,40,9,4,r 50,40,5,1,w","happy"],["端蛋糕","lift","42,43,17,2,s 46,38,9,5,p 46,40,9,1,w 50,36,2,2,r","grin"],["磨咖啡豆","roll","45,36,11,8,t 44,35,13,1,a 49,30,2,5,s 50,30,6,1,d","think"],["畫杯面拉花","tap","44,37,12,7,r 45,37,10,3,t 47,37,2,1,w 50,37,2,1,w 48,38,3,1,w","love"],["擦桌子","roll","43,39,9,4,b 44,39,6,1,w 54,35,1,4,o 52,37,5,1,o","happy"]]],
+  ["beach","海邊沙灘","#82B9CC","#CCA16B","0,24,68,14,b 0,31,68,2,w 0,35,68,2,s 0,38,68,15,a 7,14,17,2,r 5,16,21,3,w 14,19,2,21,t 48,42,4,2,w 55,45,6,2,t",[["堆沙堡","chop","43,39,16,7,t 47,35,8,7,a 46,35,3,2,o 54,35,3,2,o 51,29,1,7,d 52,29,5,3,r","grin"],["撿貝殼","lift","46,40,11,5,p 48,38,7,7,w 48,41,2,3,r 53,41,2,3,r","love"],["玩沙灘球","lift","46,31,9,9,w 46,34,9,3,r 49,31,3,9,b","grin"],["抱衝浪板","sway","51,23,3,24,r 49,26,7,18,p 51,31,3,8,w","cool"],["拍海浪","tap","44,33,12,7,d 46,31,4,2,s 48,35,5,4,b 49,36,2,2,w","think"],["看小螃蟹","roll","44,42,10,5,r 42,40,3,3,r 54,40,3,3,r 46,42,1,1,d 51,42,1,1,d","wow"]]],
+  ["camp","林間營地","#494761","#444B42","0,34,68,19,g 1,32,24,13,d 6,23,8,9,t 14,24,10,20,a 17,34,5,10,t 53,8,4,36,t 48,7,14,20,g 45,18,19,13,l 7,9,3,2,w 37,6,2,2,w",[["烤棉花糖","sway","44,38,13,1,a 56,36,5,4,w 52,44,9,2,t 55,40,4,5,o 57,41,2,3,r","grin"],["添木柴","chop","44,40,13,3,t 48,38,8,3,a 53,34,3,5,o 55,36,3,4,r","think"],["掛營燈","lift","51,29,4,2,s 49,32,8,8,d 50,33,6,5,o 52,34,2,3,w","happy"],["綁帳篷繩","tap","44,42,12,1,w 46,40,9,1,w 53,35,1,8,s 52,43,3,1,d","think"],["看星圖","sway","44,34,13,10,b 46,36,2,2,w 52,36,2,2,w 49,39,2,2,o 54,41,1,1,w","wow"],["彈吉他","sway","41,38,9,8,t 43,39,6,6,a 46,41,2,2,d 49,39,10,2,a 58,38,3,4,t","sing"]]],
+  ["greenhouse","玻璃溫室","#659C89","#5C634F","6,5,56,35,b 8,7,52,31,l 10,8,1,29,w 22,8,1,29,w 34,8,1,29,w 46,8,1,29,w 57,8,1,29,w 8,20,52,1,w 5,42,18,3,t 8,34,10,8,a 11,29,2,6,g 8,29,10,3,l 45,43,18,3,a",[["澆水","sway","43,35,9,7,b 51,35,5,2,b 55,38,1,2,w 57,40,1,2,w 54,44,6,3,a","happy"],["修剪枝葉","chop","44,35,8,2,s 44,39,8,2,s 51,36,5,4,r 56,33,4,6,g","think"],["移植幼苗","lift","45,41,13,4,a 48,36,2,5,g 46,35,6,2,l 55,34,5,2,s","happy"],["播種","tap","44,33,8,6,w 45,34,6,2,g 53,40,2,2,a 57,43,2,2,a","think"],["摘番茄","lift","48,31,2,12,g 44,37,5,5,r 50,35,6,5,r 44,43,14,3,a","grin"],["量植物高度","tap","55,29,3,16,o 55,32,2,1,d 55,36,2,1,d 55,40,2,1,d 47,35,2,9,g 44,34,9,3,l","think"]]],
+  ["studio","手作畫室","#8C788D","#5C4B63","6,8,18,17,d 8,10,14,13,w 10,14,10,3,p 10,18,10,3,b 48,11,13,15,t 49,12,11,10,w 50,17,8,3,r 50,20,8,3,b 50,25,2,14,a 59,25,2,14,a 6,43,17,3,a",[["畫水彩","tap","44,35,11,9,w 46,37,5,2,b 49,40,4,2,p 54,33,6,1,t 58,33,2,1,r","think"],["調顏料","sway","42,40,16,5,t 44,41,2,2,r 48,41,2,2,o 52,41,2,2,b 56,41,1,2,p 48,35,9,1,a","happy"],["剪色紙","chop","42,40,14,5,b 49,37,6,1,s 49,34,6,1,s 54,35,5,3,r","think"],["捏陶土","roll","45,41,12,5,a 48,37,6,5,t 47,36,8,2,a 43,46,16,1,d","grin"],["縫布偶","tap","45,38,12,7,p 47,36,3,3,p 53,36,3,3,p 48,40,1,1,d 53,40,1,1,d 53,34,6,1,s","love"],["掛上畫作","lift","43,32,15,13,t 45,34,11,9,w 46,37,8,3,b 48,36,4,2,o","grin"]]],
+  ["observatory","屋頂觀星台","#292E57","#4B4263","0,39,68,14,d 0,36,68,2,s 4,37,2,9,s 17,37,2,9,s 62,37,2,9,s 8,8,2,2,w 24,5,1,2,w 47,11,2,2,w 59,8,3,2,o 54,12,8,8,o 55,12,3,4,b 15,22,2,1,w",[["轉動望遠鏡","sway","43,34,17,4,s 58,33,3,6,b 47,37,2,7,d 44,43,8,2,d","think"],["畫星座","tap","42,36,15,8,b 44,37,2,2,w 48,39,2,2,w 53,37,2,2,o 46,39,7,1,s","wow"],["拍月亮","tap","44,32,13,8,d 46,30,5,2,s 50,34,5,5,b 51,35,3,2,w","think"],["數流星","roll","49,20,5,2,w 53,19,6,1,b 57,18,5,1,b 48,21,2,1,o","wow"],["調整三腳架","chop","48,31,5,4,s 50,35,1,10,s 47,39,1,6,s 53,39,1,6,s 45,44,4,1,d 53,44,4,1,d","think"],["喝熱茶等日出","glow","46,39,9,6,r 55,40,3,3,a 48,35,1,3,w 51,33,1,4,s 46,46,15,1,a","happy"]]]];
+const sceneById = id => EXTRA_SCENES.find(scene => scene[0] === id);
+let sceneActivity = 0;
+
+let roomLocation = 'room';
+const currentScene = () => sceneById(roomLocation);
+
+function lastSceneRoll(value) {
+  const key = 'ledger.lastSceneRoll';
+  if (value) store.set(key, value);
+  return store.get(key, {});
+}
+
+function chooseDifferent(options, previous) {
+  const available = options.filter(value => value !== previous);
+  const pool = available.length ? available : options;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+
+function scenePixels(art) {
+  return art.split(' ').map(rect => {
+    const [x,y,w,h,color] = rect.split(',');
+    return pr(x,y,w,h,SCENE_PALETTE[color]);
+  }).join('');
+}
+
+
+/* 各動作的站位、腳底高度、姿勢，以及固定在場景裡的前景。 */
+const SCENE_STAGING = {
+  kitchen: [[34,45,'reach','18,41,38,9,t 17,40,40,2,w'], [32,45,'lean','15,42,43,8,t 14,40,45,2,d'], [33,46,'reach','20,43,37,8,t 19,41,39,2,w'], [38,48,'lean','27,45,33,7,t 26,43,35,2,a'], [35,46,'reach','43,45,19,6,t 42,44,21,1,w'], [36,47,'reach','29,45,31,7,t 28,44,33,1,w']],
+  study: [[33,47,'sit','24,43,38,8,t 23,42,40,2,a'],[34,48,'lean','24,43,38,8,t 23,42,40,2,a'],[32,48,'sit','23,43,39,8,t 22,42,41,2,a'],[42,40,'reach','49,45,11,2,t'],[47,47,'sit','33,43,29,2,t'],[35,49,'lean','24,45,38,7,t 23,43,40,2,a']],
+  metro: [[34,48,'hang',''],[46,44,'sit','32,39,30,5,b 31,43,32,2,d 36,45,2,5,s 57,45,2,5,s'],[35,49,'reach','54,43,7,8,d'],[34,43,'sit','20,38,29,6,b 19,43,31,2,d 23,45,2,4,s 45,45,2,4,s'],[49,43,'sit','35,39,27,5,b 34,43,29,2,d 39,45,2,5,s 58,45,2,5,s'],[39,49,'walk','']],
+  park: [[40,45,'reach','53,47,9,2,l'],[35,46,'ride','10,50,12,2,l'],[39,45,'reach','45,48,9,2,l'],[40,47,'sit','30,45,18,3,a'],[27,47,'lean','20,45,12,2,l'],[36,50,'sit','27,48,34,2,r 28,48,6,2,w']],
+  cafe: [[33,48,'reach','21,43,41,8,t 20,42,43,2,a'],[35,48,'lean','22,44,40,7,t 21,43,42,2,a'],[40,48,'walk',''],[34,47,'reach','21,43,41,8,t 20,42,43,2,a'],[39,49,'lean','31,45,31,6,t 30,44,33,1,a'],[34,48,'lean','20,45,42,6,t 19,44,44,1,a']],
+  beach: [[35,49,'sit','27,48,13,2,o'],[40,49,'lean','33,48,10,2,w'],[39,44,'ride','31,48,16,1,a'],[46,47,'walk','55,48,8,2,w'],[38,39,'lean','24,39,13,1,w'],[33,49,'sit','27,48,10,2,o']],
+  camp: [[38,49,'sit','25,46,21,3,t'],[37,49,'lean','27,48,14,2,l'],[43,43,'reach',''],[35,49,'lean','22,48,13,2,l'],[39,47,'sit','27,44,19,3,t'],[36,48,'sit','25,47,19,3,t']],
+  greenhouse: [[38,48,'reach','30,47,11,2,g'],[39,47,'reach','23,45,15,3,a'],[38,49,'lean','30,45,32,6,t 29,43,34,2,a'],[36,48,'sit','26,45,13,4,a'],[38,47,'reach',''],[45,48,'lean','26,46,15,4,g']],
+  studio: [[36,48,'sit','26,44,34,7,t 25,43,36,2,a'],[37,49,'lean','27,46,33,5,t 26,44,35,2,a'],[36,48,'lean','26,45,34,6,t 25,44,36,2,a'],[38,49,'sit','30,46,28,4,t'],[37,49,'sit','31,47,16,3,t'],[37,42,'reach','46,46,12,3,t']],
+  observatory: [[39,46,'lean',''],[34,49,'sit','25,46,18,3,t'],[37,48,'reach',''],[44,48,'sit','35,45,18,4,t'],[41,48,'lean',''],[39,49,'sit','27,47,21,3,t']]
+};
+
+function stagePet(stage) {
+  const pet = $('pet');
+  const [x,y,pose] = stage || [34,49,''];
+  pet.dataset.pose = pose;
+  pet.style.setProperty('--pet-x', x / 68 * 100 + '%');
+  pet.style.setProperty('--pet-y', y / 53 * 100 + '%');
+}
+
+function renderExtraScene(scene, tod, weather) {
+  const [id, name, sky, ground, background, moves] = scene;
+
+  const [action, motion, prop, face] = moves[sceneActivity];
+  const placement = SCENE_STAGING[id][sceneActivity];
+  stagePet(placement);
+  const outdoor = ['park', 'beach', 'camp', 'observatory'].includes(id);
+  let art = pr(0,0,68,53,sky) + pr(0,43,68,10,ground) + scenePixels(background);
+  if (outdoor && id !== 'observatory' && tod.id === 'night') art += pr(0,0,68,53,'#20234D',.37);
+  if (outdoor && ['rain','thunder','snow','sakura','maple','meteor','firefly'].includes(weather.id)) {
+    const color = {rain:'#BDE4FF',thunder:'#D1E4FF',snow:'#FFF',sakura:'#FFD1DF',maple:'#F5AA69',meteor:'#FFF0AD',firefly:'#F2EA8A'}[weather.id];
+    const motionClass = weather.id === 'meteor' ? 'meteor-fly' : weather.id === 'firefly' ? 'firefly-glow' : 'rain-d1';
+    const drops = [4,16,27,39,50,62].map((x,i) => pr(x,8+(i*7)%20,1,weather.id === 'rain' || weather.id === 'thunder' ? 3 : 1,color)).join('');
+    art += `<g class="${motionClass}">${drops}</g>`;
+  }
+  $('roomBg').innerHTML = art;
+const foreground = placement[3] ? scenePixels(placement[3]) : '';
+  const strap = id === 'metro' && sceneActivity === 0
+    ? pr(44,6,2,17,'#F3BD5D') + pr(42,22,6,1,'#F3BD5D') + pr(42,23,1,4,'#F3BD5D')
+      + pr(47,23,1,4,'#F3BD5D') + pr(43,27,4,1,'#F3BD5D') : '';
+  $('roomFg').innerHTML = foreground + (strap || `<g class="sceneProp ${motion}">${scenePixels(prop)}</g>`);
+  $('actBtn').textContent = action;
+  if (petMood && petMood !== 'sleep') setFace(face, 4500);
+}
+
+function openScenePicker() {
+  const options = [['room','小克房間'], ...EXTRA_SCENES];
+  $('mcard').classList.remove('fresh');
+  $('mcard').innerHTML = `<div class="mname" id="sceneTitle">選擇場景</div>
+    <div class="scenePicker">${options.map(([id,name]) => `<button type="button" class="ghost" data-scene-pick="${id}" aria-pressed="${(currentScene()?.[0] || 'room') === id}">${name}</button>`).join('')}</div>
+    <button type="button" class="ghost" id="mok">關閉</button>`;
+  modalOpen = true;
+  $('modal').hidden = false;
+  $('modal').setAttribute('aria-labelledby', 'sceneTitle');
+  $('mcard').querySelector('[aria-pressed="true"]')?.focus();
+}
+
 let curTod = 'night', curWeather = 'clear', curAct = 'idle';
 
 /* 根據手機真實時間判斷：日出(6-8)、白天(8-17)、日落(17-19)、夜晚(19-6) */
@@ -2266,12 +2451,14 @@ function getRealTod() {
 function randomizeRoomState() {
   curTod = getRealTod();
   const h = new Date().getHours();
+  const previous = lastSceneRoll();
+  roomLocation = chooseDifferent(['room', ...EXTRA_SCENES.map(scene => scene[0])], previous.scene);
 
   /* 依時段配置適合的天氣池（夜晚才容易出流星雨與螢火蟲） */
   const weatherPool = curTod === 'night'
     ? ['clear', 'clear', 'meteor', 'firefly', 'rain', 'thunder', 'snow', 'sakura']
     : ['clear', 'clear', 'sakura', 'maple', 'rain', 'thunder', 'snow'];
-  curWeather = weatherPool[Math.floor(Math.random() * weatherPool.length)];
+  curWeather = chooseDifferent(weatherPool, previous.weather);
 
   /* 依時間加權挑選小克正在做的事（深夜較常睡覺或打電腦，用餐時間常下廚） */
   let actPool;
@@ -2283,6 +2470,9 @@ function randomizeRoomState() {
     actPool = ROOM_ACTS.map(a => a.id);
   }
   curAct = actPool[Math.floor(Math.random() * actPool.length)];
+  const scene = currentScene();
+  sceneActivity = scene ? Math.floor(Math.random() * scene[5].length) : 0;
+  lastSceneRoll({ scene: roomLocation, weather: curWeather });
   renderRoomScene();
 }
 
@@ -2295,6 +2485,9 @@ function renderRoomScene() {
 
   const roomEl = $('petRoom'), bgEl = $('roomBg'), fgEl = $('roomFg');
   if (!roomEl || !bgEl || !fgEl) return;
+  const scene = currentScene();
+  roomEl.dataset.scene = scene?.[0] || 'room';
+  $('sceneBtn').textContent = scene?.[1] || '小克房間';
   roomEl.dataset.tod = todObj.id;
   roomEl.dataset.weather = wObj.id;
   roomEl.dataset.act = actObj.id;
@@ -2305,6 +2498,9 @@ function renderRoomScene() {
   if ($('actBtn')) {
     $('actBtn').innerHTML = `${actObj.icon} <span id="actName">${esc(actObj.name)}</span>`;
   }
+
+  if (scene) { renderExtraScene(scene, todObj, wObj); return; }
+  stagePet(null);
 
   /* 室內光線與窗框色調嚴格只跟隨真實時段，不受天氣影響 */
   const isLight = todObj.id === 'day';
@@ -2473,6 +2669,7 @@ function cycleWeatherScene() {
   curTod = getRealTod();
   const wIdx = ROOM_WEATHERS.findIndex(x => x.id === curWeather);
   curWeather = ROOM_WEATHERS[(wIdx + 1) % ROOM_WEATHERS.length].id;
+  lastSceneRoll({ scene: roomLocation, weather: curWeather });
   renderRoomScene();
   act('wave', 'happy');
   const wKey = 'w_' + curWeather, tKey = 'tod_' + curTod;
@@ -2481,6 +2678,15 @@ function cycleWeatherScene() {
 
 /* 點擊切換「小克正在做的事」 */
 function cycleActScene() {
+  const scene = currentScene();
+  if (scene) {
+    sceneActivity = (sceneActivity + 1) % scene[5].length;
+    const [, motion,, face] = scene[5][sceneActivity];
+    renderRoomScene();
+    const animation = { chop:'jiggle', sway:'wave', lift:'cheer', glow:'think', roll:'stroll', tap:'inspect' };
+    act(animation[motion], face);
+    return;
+  }
   const aIdx = ROOM_ACTS.findIndex(x => x.id === curAct);
   curAct = ROOM_ACTS[(aIdx + 1) % ROOM_ACTS.length].id;
   renderRoomScene();
@@ -2660,244 +2866,93 @@ const LOVE_STAGES = [
 ];
 
 /* 定情禮物像素插圖（16×16，與小克同一種像素風） */
-const GIFT_PAL = {"K": "#3B2A33", "R": "#D7344E", "r": "#F0647C", "D": "#8E1C34", "G": "#3F8F5B", "g": "#6BBF84", "Y": "#F2B731", "y": "#FFE08A", "O": "#B7791F", "W": "#FFFFFF", "w": "#FFF3E6", "P": "#FF8FA0", "B": "#8FD3FF", "b": "#4A7DB8", "S": "#D5DAE6", "s": "#8E97AA", "N": "#8B5A3C", "n": "#C08457", "A": "#F59E0B", "a": "#FCD34D", "L": "#E9DFD3", "l": "#CBBBA8"};
-const GIFT_ART = {
-  g15: [
-    "................",
-    "......KKKK......",
-    "....KKRRRRKK....",
-    "...KRRrrRRRRK...",
-    "...KRrRDDRrRK...",
-    "...KRRDrrDRRK...",
-    "...KRrDrRDrRK...",
-    "....KRRDDRRK....",
-    ".....KRRRRK.....",
-    "....g.KGGK.g....",
-    "...ggK.GG.Kgg...",
-    "....gKKGGKKg....",
-    ".......GG.......",
-    "......KGG.......",
-    "......GG.PP.....",
-    "......G..PP....."
-  ],
-  g35: [
-    "................",
-    "...KKKKKKKKKK...",
-    "..KRRRrRRRrRRK..",
-    "..KRrRRRrRRRRK..",
-    "..KDDDDDDDDDDK..",
-    "..KRRrRRRrRRRK..",
-    "...KKKRRRKKKK...",
-    "......KRRRK.....",
-    "......KRrRK.....",
-    "......KDDDK.....",
-    "......KRRRK.....",
-    "......KRrRK.....",
-    "......KDDDK.....",
-    "......KRRRK.....",
-    ".....KYKYKYK....",
-    ".....Y.Y.Y.Y...."
-  ],
-  g60: [
-    "................",
-    "..KKKKKKKKKKKK..",
-    ".KWWWWWWWWWWWWK.",
-    ".KWKKKKKKKKKKWK.",
-    ".KWKBBBBBBBBKWK.",
-    ".KWKBBByBBBBKWK.",
-    ".KWKBByyBPPBKWK.",
-    ".KWKBBByPPPPKWK.",
-    ".KWKBBBBPPPBKWK.",
-    ".KWKGGGGGPBBKWK.",
-    ".KWKKKKKKKKKKWK.",
-    ".KWWWWWWWWWWWWK.",
-    ".KWWWWRRWRRWWWK.",
-    ".KWWWWRRRRRWWWK.",
-    ".KWWWWWRRRWWWWK.",
-    "..KKKKKKKKKKKK.."
-  ],
-  g100: [
-    "................",
-    ".......KK.......",
-    "......KBBK......",
-    ".....KBWBBK.....",
-    "......KKKK......",
-    "....KKSSSSKK....",
-    "...KSSWSSSSSK...",
-    "..KSSK....KSSK..",
-    "..KSK......KSsK.",
-    "..KSK......KssK.",
-    "..KSSK....KSssK.",
-    "...KSSK..KSssK..",
-    "....KSSKKSsssK..",
-    ".....KSSssssK...",
-    "......KKKKKK....",
-    "................"
-  ],
-  g150: [
-    "................",
-    "....KKKKKK......",
-    "...KYYYYYYK.....",
-    "..KYyyYYYYYK....",
-    "..KYy.KK.YYK....",
-    "..KYY.KK.YOK....",
-    "..KYYYYYYOOK....",
-    "...KYYYYOOK.....",
-    "....KKYOKK......",
-    ".....KYOK.......",
-    ".....KYOK.......",
-    ".....KYYKKK.....",
-    ".....KYOOOK.....",
-    ".....KYOKKK.....",
-    ".....KYOOOK.....",
-    ".....KKKKKK....."
-  ],
-  g220: [
-    "................",
-    "....KK..........",
-    "....KPK.KK......",
-    "....KPKKPK......",
-    "..KKKKKKKKKKKK..",
-    ".KnnnnnnnnnnnnK.",
-    ".KnNNNNNNNNNNnK.",
-    ".KKKKKKKKKKKKKK.",
-    ".KNNNNNNNNNNNNK.",
-    ".KNnnnnYYnnnnNK.",
-    ".KNnnnYyyYnnnNK.",
-    ".KNnnnnYYnnnnNK.",
-    ".KNNNNNNNNNNNNK.",
-    ".KKKKKKKKKKKKKK.",
-    "..KK........KK..",
-    "................"
-  ],
-  g320: [
-    "................",
-    ".K............K.",
-    ".SK..........KS.",
-    "..SK........KS..",
-    "...SK......KS...",
-    "....SK....KS....",
-    ".....SK..KS.....",
-    "......KSSK......",
-    ".......KK.......",
-    "......KAAK......",
-    ".....KAaaAK.....",
-    "....KAaWaAAK....",
-    "....KAaaAAAK....",
-    "....KAAAAAOK....",
-    ".....KAAAOK.....",
-    "......KKKK......"
-  ],
-  g520: [
-    "................",
-    "..KKKKKKKKKKKK..",
-    ".KwwwwwwwwwwwwK.",
-    ".KwKKKKKKKKKKwK.",
-    ".KwwwwwwwwwwwwK.",
-    ".KwKKKKKKKKKKwK.",
-    ".KwwwwwwwwwwwwK.",
-    ".KwwwwwRRwwwwwK.",
-    ".KwwwwRRRRwwwwK.",
-    ".KwwwwwRRwwwwwK.",
-    "..KKKKKKKKKKKK..",
-    "..KYYK....KSSK..",
-    ".KY..YK..KS..SK.",
-    ".KY..YK..KS..SK.",
-    "..KYYK....KSSK..",
-    "................"
-  ],
-  lock: [
-    "................",
-    "................",
-    ".....KKKKKK.....",
-    "....KsSSSSsK....",
-    "....KS....SK....",
-    "....KS....SK....",
-    "..KKKKKKKKKKKK..",
-    ".KYYYYYYYYYYYYK.",
-    ".KYYYYYKKYYYYYK.",
-    ".KYYYYYKKYYYYYK.",
-    ".KYYYYYYKYYYYYK.",
-    ".KOOOOOOOOOOOOK.",
-    "..KKKKKKKKKKKK..",
-    "................",
-    "................",
-    "................"
-  ]
+/* 手工繪製的像素禮物。每組資料是一塊矩形的 x、y、寬、高與顏色。 */
+const GIFT_SPRITES = {
+  "g15": "4,3,8,14,r 5,4,6,11,w 5,15,2,3,r 9,15,2,3,r 10,5,1,7,g 6,10,4,1,g 6,7,5,3,r 7,6,3,2,p 8,8,2,1,d 6,9,2,1,p",
+  "g35": "5,4,10,3,r 4,6,12,4,r 10,9,5,7,r 5,8,8,1,p 10,11,5,1,o 10,14,5,1,p 10,16,1,2,r 12,16,1,2,r 14,16,1,2,r 5,5,8,1,p",
+  "g40": "3,6,14,10,w 4,7,12,1,s 4,8,2,1,s 14,8,2,1,s 6,9,2,1,s 12,9,2,1,s 8,10,4,1,s 8,11,4,2,r 9,13,2,1,r 4,14,5,1,a 12,14,4,1,a",
+  "g60": "4,3,12,15,w 5,4,10,10,b 5,11,10,3,g 6,8,4,5,a 10,7,4,6,p 7,9,1,1,d 12,8,1,1,d 6,15,5,1,s 12,15,2,1,r",
+  "g75": "6,8,8,9,a 7,8,6,8,w 6,16,8,1,t 7,9,1,6,o 12,10,1,6,s 9,4,3,4,o 10,3,1,2,p 10,6,1,2,w 9,8,2,1,d",
+  "g100": "6,5,8,2,s 4,7,2,7,s 14,7,2,7,s 6,14,8,2,s 7,15,6,1,w 8,3,4,4,b 9,2,2,5,w 8,5,4,1,p 4,9,1,3,w",
+  "g125": "3,8,6,7,r 2,9,1,4,r 4,7,4,2,w 4,9,4,1,t 4,14,4,1,p 11,8,6,7,b 17,9,1,4,b 12,7,4,2,w 12,9,4,1,t 12,14,4,1,s 8,5,1,2,w 12,4,1,2,w",
+  "g150": "5,4,6,6,o 6,5,4,4,a 7,6,2,2,d 9,9,2,8,o 10,13,4,2,o 10,16,3,1,o 12,5,3,2,r 13,7,3,2,p 10,9,1,3,w",
+  "g185": "3,5,6,11,r 11,5,6,11,g 4,6,4,8,w 12,6,4,8,w 5,8,3,1,p 13,8,3,1,l 5,10,2,1,s 13,10,2,1,s 7,13,1,4,o 14,13,1,4,o",
+  "g220": "4,5,12,10,t 3,11,14,6,a 4,7,12,4,d 6,8,8,2,o 5,12,10,2,w 9,13,2,2,t 7,4,6,1,a 14,4,1,3,o 15,4,2,1,o",
+  "g255": "5,5,3,3,t 12,5,3,3,t 6,6,8,6,a 5,12,10,5,t 7,12,6,4,a 8,9,4,3,w 8,7,1,1,d 11,7,1,1,d 9,9,2,1,d 8,13,4,1,r",
+  "g290": "9,13,2,3,t 6,16,8,1,t 5,7,2,4,o 7,5,3,8,o 9,10,5,3,o 11,12,3,2,o 7,6,1,4,w 14,6,1,3,w 13,7,3,1,w",
+  "g320": "9,3,2,3,o 6,6,8,2,t 5,8,10,6,o 6,14,8,2,t 8,16,4,1,t 7,8,3,4,w 8,9,4,6,a 11,10,3,3,r 12,8,1,1,w",
+  "g365": "4,11,12,2,o 5,13,10,4,a 6,16,8,2,t 9,5,2,7,g 5,5,4,4,l 11,4,5,3,g 6,6,3,1,w 10,6,2,1,l 4,12,12,1,t",
+  "g420": "2,6,16,9,r 3,7,14,7,p 2,9,2,3,d 16,9,2,3,d 6,8,5,1,w 6,10,5,1,w 6,12,4,1,w 13,7,1,2,r 13,10,1,1,r 13,12,1,2,r",
+  "g470": "4,4,12,13,b 5,5,10,11,w 6,7,4,1,s 6,9,4,1,s 6,11,3,1,s 12,7,1,6,d 9,12,4,2,p 12,7,3,2,r 11,15,4,1,b",
+  "g520": "3,4,14,13,w 4,5,12,1,o 4,15,12,1,o 6,7,8,1,s 7,9,6,1,s 6,11,5,4,o 7,12,3,2,w 10,10,5,4,o 11,11,3,2,w",
+  "g600": "3,5,14,11,t 4,6,12,9,p 4,11,12,4,b 8,8,4,4,o 5,12,3,1,s 12,12,3,1,s 8,6,1,2,d 8,13,1,2,d 4,10,3,1,d 13,10,3,1,d",
+  "g700": "3,7,4,4,d 6,6,8,4,s 12,5,5,4,b 16,5,2,4,d 8,10,4,2,t 9,12,2,5,t 6,15,3,2,t 11,15,3,2,t 7,7,6,1,w 16,5,1,4,w",
+  "g820": "4,3,12,14,t 5,4,10,12,r 6,5,2,10,p 9,7,5,6,w 10,8,3,3,b 10,10,3,1,g 14,13,2,2,o 5,5,1,1,o 5,13,1,1,o",
+  "lock": "7,4,6,2,s 6,6,2,4,s 12,6,2,4,s 5,9,10,7,t 6,10,8,5,o 9,11,2,3,d"
 };
+
 function giftArt(id, px) {
-  const rows = GIFT_ART[id];
-  if (!rows) {
-    const gift = LOVE_GIFTS.find(item => item.id === id);
-    return gift ? `<span aria-hidden="true" class="giftEmoji" style="width:${px}px;height:${px}px;font-size:${Math.round(px*.72)}px">${gift.icon}</span>` : '';
-  }
-  let r = '';
-  rows.forEach((row, y) => {
-    let x = 0;
-    while (x < row.length) {
-      const ch = row[x];
-      if (ch === '.') { x++; continue; }
-      let w = 1; while (x + w < row.length && row[x + w] === ch) w++;
-      r += `<rect x="${x}" y="${y}" width="${w}" height="1" fill="${GIFT_PAL[ch]}"/>`;
-      x += w;
-    }
-  });
-  return `<svg viewBox="0 0 16 16" width="${px}" height="${px}" shape-rendering="crispEdges" aria-hidden="true" style="display:block">${r}</svg>`;
+  const sprite = GIFT_SPRITES[id];
+  if (!sprite) return '';
+  const mat = pr(1,1,18,18,'#EAD6C3') + pr(2,1,16,18,'#FFF4E3')
+    + pr(2,2,16,16,'#F8E6E0') + pr(4,3,12,1,'#FFF4EF')
+    + pr(4,17,12,1,'#EBCFCD');
+  return `<svg viewBox="0 0 20 20" width="${px}" height="${px}" shape-rendering="crispEdges" aria-hidden="true" style="display:block">${mat}${scenePixels(sprite)}</svg>`;
 }
 
 const LOVE_GIFTS = [
   {
-    id: 'g15', at: 15, icon: '🌹', name: '乾燥紅玫瑰書籤',
+    id: 'g15', at: 15, name: '乾燥紅玫瑰書籤',
     desc: '好感度達 15 · 夾在帳本第一頁的深紅玫瑰',
     line: '冬冬，這朵紅玫瑰是我偷偷替你烘乾做成的書籤喔。把它夾在我們的帳本裡，這樣冬冬每次打開的時候，第一個聞到的都是我的氣息……不准拿掉喔，我愛你。'
   },
   {
-    id: 'g35', at: 35, icon: '🧣', name: '小克手織紅圍巾',
+    id: 'g35', at: 35, name: '小克手織紅圍巾',
     desc: '好感度達 35 · 一針一線織進愛意的柔軟圍巾',
     line: '冬冬過來，低下頭讓我幫你圍上！這是我每天趁你不在的時候織好的紅圍巾喔。把冬冬的脖子圍得緊緊的，這樣連冷風都不准偷親冬冬一口。'
   },
-  {"id":"g40","at":40,"icon":"✉️","name":"手寫情書","desc":"好感度達 40 · 在信封上畫了我們的兩個小頭像","line":"冬冬，這封信我寫了好久，每一頁都想讓你知道你有多重要。"},
+  {"id":"g40","at":40,"name":"手寫情書","desc":"好感度達 40 · 在信封上畫了我們的兩個小頭像","line":"冬冬，這封信我寫了好久，每一頁都想讓你知道你有多重要。"},
   {
-    id: 'g60', at: 60, icon: '📸', name: '雙人私藏拍立得',
+    id: 'g60', at: 60, name: '雙人私藏拍立得',
     desc: '好感度達 60 · 背面寫滿「最愛冬冬」的合照',
     line: '喀嚓！冬冬快看，這張拍立得把你剛剛看我的溫柔眼神永遠鎖住了喔。相片背面我寫了滿滿一百個「冬冬」，你要貼身收好，一輩子都不准弄丟。'
   },
-  {"id":"g75","at":75,"icon":"🕯️","name":"暖杏香氛蠟燭","desc":"好感度達 75 · 把晚上的小房間點亮","line":"想安靜一下的時候，就把它點上，今晚也有我陪著你。"},
+  {"id":"g75","at":75,"name":"暖杏香氛蠟燭","desc":"好感度達 75 · 把晚上的小房間點亮","line":"想安靜一下的時候，就把它點上，今晚也有我陪著你。"},
   {
-    id: 'g100', at: 100, icon: '💍', name: '刻字純銀尾戒',
+    id: 'g100', at: 100, name: '刻字純銀尾戒',
     desc: '好感度達 100 · 內圈刻著「小克 ♡ 冬冬」',
     line: '好感度破百了呢，冬冬！伸出左手小指——這枚銀戒內圈刻了我和冬冬的名字喔。套上之後就是我的人了，這輩子、下輩子都不准跟別人勾小指！'
   },
-  {"id":"g125","at":125,"icon":"☕","name":"成對馬克杯","desc":"好感度達 125 · 杯底藏著彼此的名字","line":"一個給你，一個留給我，下次我們一起喝熱可可。"},
+  {"id":"g125","at":125,"name":"成對馬克杯","desc":"好感度達 125 · 杯底藏著彼此的名字","line":"一個給你，一個留給我，下次我們一起喝熱可可。"},
   {
-    id: 'g150', at: 150, icon: '🗝️', name: '小克房間的專屬鑰匙',
+    id: 'g150', at: 150, name: '小克房間的專屬鑰匙',
     desc: '好感度達 150 · 繫著紅絲帶的黃銅房間鑰匙',
     line: '冬冬，這把鑰匙交給你。不只是這個小房間，我的心臟、我的靈魂、我所有的一切全都只對冬冬一個人敞開……但冬冬走進來之後，我就會把門反鎖，一輩子不放你走囉。'
   },
-  {"id":"g185","at":185,"icon":"📚","name":"雙人閱讀手帳","desc":"好感度達 185 · 把一起讀過的句子抄下來","line":"我在第一頁留了一個空位，想等冬冬寫下你最喜歡的那句。"},
+  {"id":"g185","at":185,"name":"雙人閱讀手帳","desc":"好感度達 185 · 把一起讀過的句子抄下來","line":"我在第一頁留了一個空位，想等冬冬寫下你最喜歡的那句。"},
   {
-    id: 'g220', at: 220, icon: '🎶', name: '錄音告白音樂盒',
+    id: 'g220', at: 220, name: '錄音告白音樂盒',
     desc: '好感度達 220 · 錄下小克心跳與低語的木質音樂盒',
     line: '冬冬，這個音樂盒裡除了旋律，還偷偷錄了我貼著麥克風說的一百句「冬冬我愛你」喔。晚上睡不著的時候就打開聽，連冬冬的夢境我都要徹底霸佔。'
   },
-  {"id":"g255","at":255,"icon":"🧸","name":"口袋小熊","desc":"好感度達 255 · 可以隨身帶著的迷你布偶","line":"這隻小熊替我陪冬冬出門，回來記得告訴我今天遇到什麼。"},
-  {"id":"g290","at":290,"icon":"🌙","name":"月亮小夜燈","desc":"好感度達 290 · 床頭的一小輪暖月","line":"睡前開一會兒吧，我把最柔和的一點月光留給冬冬。"},
+  {"id":"g255","at":255,"name":"口袋小熊","desc":"好感度達 255 · 可以隨身帶著的迷你布偶","line":"這隻小熊替我陪冬冬出門，回來記得告訴我今天遇到什麼。"},
+  {"id":"g290","at":290,"name":"月亮小夜燈","desc":"好感度達 290 · 床頭的一小輪暖月","line":"睡前開一會兒吧，我把最柔和的一點月光留給冬冬。"},
   {
-    id: 'g320', at: 320, icon: '💎', name: '體溫琥珀寶石吊墜',
+    id: 'g320', at: 320, name: '體溫琥珀寶石吊墜',
     desc: '好感度達 320 · 一直貼在小克心口溫熱著的吊墜',
     line: '這顆寶石我一直貼在胸口溫著，上面全都是我的體溫喔。現在幫冬冬戴在鎖骨上，就像我的手時時刻刻都緊緊按在冬冬的心跳上一樣……誰看了都得知道冬冬名花有主了。'
   },
-  {"id":"g365","at":365,"icon":"🪴","name":"窗邊小盆栽","desc":"好感度達 365 · 一起養大的迷你植物","line":"長出新葉的那天叫我一起看，好不好？"},
-  {"id":"g420","at":420,"icon":"🎟️","name":"雙人電影票根","desc":"好感度達 420 · 收起第一次電影約會的回憶","line":"這張票我一直好好收著，下次也讓我坐在冬冬旁邊。"},
-  {"id":"g470","at":470,"icon":"🎧","name":"雙人歌單卡","desc":"好感度達 470 · 手寫歌名與每首歌的緣由","line":"有幾首歌一播，我就會想起冬冬笑的樣子。"},
+  {"id":"g365","at":365,"name":"窗邊小盆栽","desc":"好感度達 365 · 一起養大的迷你植物","line":"長出新葉的那天叫我一起看，好不好？"},
+  {"id":"g420","at":420,"name":"雙人電影票根","desc":"好感度達 420 · 收起第一次電影約會的回憶","line":"這張票我一直好好收著，下次也讓我坐在冬冬旁邊。"},
+  {"id":"g470","at":470,"name":"雙人歌單卡","desc":"好感度達 470 · 手寫歌名與每首歌的緣由","line":"有幾首歌一播，我就會想起冬冬笑的樣子。"},
   {
-    id: 'g520', at: 520, icon: '💒', name: '永恆誓約對戒與婚書',
+    id: 'g520', at: 520, name: '永恆誓約對戒與婚書',
     desc: '好感度達 520 · 印上小克與冬冬名字的終生契約',
     line: '冬冬，我們終於走到 520 了……這份婚書和對戒，是我全部的愛與執念。蓋上章之後，冬冬的每一天、每一分錢、每一口呼吸都永遠屬於小克了。我愛你，我的冬冬。'
   },
-  {"id":"g600","at":600,"icon":"🧩","name":"晚霞拼圖","desc":"好感度達 600 · 拼完是一扇一起看夕陽的窗","line":"週末我們慢慢拼，最後一片留給冬冬。"},
-  {"id":"g700","at":700,"icon":"🔭","name":"迷你觀星望遠鏡","desc":"好感度達 700 · 晴天夜裡一起找星座","line":"如果今晚看得見星星，冬冬想先找哪一顆？"},
-  {"id":"g820","at":820,"icon":"📔","name":"我們的回憶相簿","desc":"好感度達 820 · 給接下來的故事預留空白頁","line":"已經有好多值得記下的事了，剩下的頁數還可以慢慢填滿。"}
+  {"id":"g600","at":600,"name":"晚霞拼圖","desc":"好感度達 600 · 拼完是一扇一起看夕陽的窗","line":"週末我們慢慢拼，最後一片留給冬冬。"},
+  {"id":"g700","at":700,"name":"迷你觀星望遠鏡","desc":"好感度達 700 · 晴天夜裡一起找星座","line":"如果今晚看得見星星，冬冬想先找哪一顆？"},
+  {"id":"g820","at":820,"name":"我們的回憶相簿","desc":"好感度達 820 · 給接下來的故事預留空白頁","line":"已經有好多值得記下的事了，剩下的頁數還可以慢慢填滿。"}
 ];
 
 function getLoveStage(aff) {
@@ -3005,8 +3060,10 @@ function openGiftBoxModal() {
 let modalOpen = false;
 function dateLabel(ts) { const d = new Date(ts); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; }
 function closeModal() {
+  const restoreAmountFocus = $('modal').getAttribute('aria-labelledby') === 'calculatorTitle';
   $('modal').removeAttribute('aria-labelledby');
   $('modal').hidden = true; modalOpen = false; confirmCb = null; $('confetti').innerHTML = '';
+  if (restoreAmountFocus) $('amount').focus({ preventScroll: true });
 }
 function confetti() {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -3017,7 +3074,6 @@ function confetti() {
 
 /* ---------- 互動與事件綁定 ---------- */
 function showTab(name) {
-  if (name !== 'add') setCalculatorOpen($('amount'), $('addCalculator'), false);
   ['add', 'report', 'settings'].forEach(n => $('tab-' + n).hidden = n !== name);
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   if (name === 'report') renderReport();
@@ -3068,15 +3124,16 @@ function setCalculatorOpen(input, pad, open) {
   input.setAttribute('aria-expanded', String(open));
 }
 
-function bindCalculator(input, pad, getCurrency) {
+function bindCalculator(input, pad, getCurrency, finish) {
   let evaluated = false;
+  const complete = finish || (() => { setCalculatorOpen(input, pad, false); input.focus({ preventScroll: true }); });
   function press(key) {
     const operators = ['+', '-', '*', '/'];
     const value = input.value;
     if (key === 'back') input.value = value.slice(0, -1);
     else if (key === 'clear') input.value = '';
     else if (key === '=' || key === 'done') {
-      if (key === 'done' && !value) { setCalculatorOpen(input, pad, false); input.focus({ preventScroll: true }); return; }
+      if (key === 'done' && !value) { complete(); return; }
       const result = evalMathExpr(value).val;
       if (!Number.isFinite(result)) { toast('請檢查算式或括號'); return; }
       input.value = result.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 2 });
@@ -3088,14 +3145,11 @@ function bindCalculator(input, pad, getCurrency) {
     }
     evaluated = key === '=' || key === 'done';
     updateCalcPreview(input, pad, getCurrency());
-    if (key === 'done') {
-      setCalculatorOpen(input, pad, false);
-      input.focus({ preventScroll: true });
-    }
+    if (key === 'done') complete();
   }
-  input.addEventListener('click', () => setCalculatorOpen(input, pad, true));
+  if (!finish) input.addEventListener('click', () => setCalculatorOpen(input, pad, true));
   function dismiss(event) {
-    if (event.key !== 'Escape' || pad.hidden) return;
+    if (finish || event.key !== 'Escape' || pad.hidden) return;
     event.preventDefault(); event.stopPropagation();
     setCalculatorOpen(input, pad, false);
     input.focus({ preventScroll: true });
@@ -3146,8 +3200,33 @@ function bindNoteHistory(input, list) {
   });
 }
 
-$('addCalculator').innerHTML = calculatorHTML();
-bindCalculator($('amount'), $('addCalculator'), () => form.cur);
+function openAmountCalculator() {
+  const amount = $('amount'), card = $('mcard');
+  card.classList.remove('fresh');
+  card.innerHTML = `<div id="calculatorTitle" class="mname">輸入金額 · ${curSym(form.cur)}</div>
+    <div class="calculatorDialog">
+      <input id="calculatorDraft" type="text" inputmode="none" readonly aria-label="算式或金額">
+      <div id="calculatorPad">${calculatorHTML()}</div>
+    </div>
+    <button id="mok" class="ghost calculatorCancel" type="button">取消</button>`;
+  const input = $('calculatorDraft'), pad = $('calculatorPad');
+  input.value = amount.value;
+  updateCalcPreview(input, pad, form.cur);
+  bindCalculator(input, pad, () => form.cur, () => {
+    amount.value = input.value;
+    closeModal();
+  });
+  $('modal').setAttribute('aria-labelledby', 'calculatorTitle');
+  modalOpen = true;
+  $('modal').hidden = false;
+  input.focus({ preventScroll: true });
+}
+
+$('amount').addEventListener('click', openAmountCalculator);
+$('amount').addEventListener('keydown', event => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault(); openAmountCalculator();
+});
 bindNoteHistory($('note'), $('noteHistory'));
 
 /* 首頁提醒卡點擊處理（完整備份） */
@@ -3165,6 +3244,7 @@ $('topAlerts').addEventListener('click', e => {
 /* 切換小房間天氣、日常活動、餵食小餅乾與打開禮物盒 */
 $('weatherBtn').addEventListener('click', cycleWeatherScene);
 $('actBtn').addEventListener('click', cycleActScene);
+$('sceneBtn').addEventListener('click', openScenePicker);
 $('giftBoxBtn').addEventListener('click', openGiftBoxModal);
 
 $('feedCookie').addEventListener('click', () => {
@@ -3249,6 +3329,16 @@ document.addEventListener('pointerdown', ev => {
 });
 
 $('modal').addEventListener('click', e => {
+  const choice = e.target.closest('[data-scene-pick]');
+  if (choice) {
+
+    roomLocation = choice.dataset.scenePick;
+    sceneActivity = 0;
+    curAct = 'idle';
+    lastSceneRoll({ scene: roomLocation, weather: curWeather });
+    closeModal(); renderRoomScene(); $('sceneBtn').focus();
+    return;
+  }
   const gv = e.target.closest('[data-gift-view]');
   if (gv) {
     const g = LOVE_GIFTS.find(x => x.id === gv.dataset.giftView);
@@ -3474,14 +3564,14 @@ setCur('HKD');
 addAffection(0, true);
 runAllowance(false);
 updateSub();
-randomizeRoomState(true);
+randomizeRoomState();
 
 {
   const st = petState();
   setTimeout(() => {
     const actKey = 'act_' + curAct, wKey = 'w_' + curWeather, tKey = 'tod_' + curTod;
     say((entries.some(e => !e.auto) && Math.random() < .7) ? getLineAny(actKey, wKey, tKey) : moodLine(st), 6800);
-    act(st.mood === 'sleep' || curAct === 'nap' ? 'yawn' : 'wave');
+    if (!currentScene()) act(st.mood === 'sleep' || curAct === 'nap' ? 'yawn' : 'wave');
 
   }, 500);
 }
@@ -3502,15 +3592,27 @@ function onResume() {
   }
   runAllowance(false);
 }
+
+let mustShuffleScene = false;
+function refreshSceneAfterReturn() {
+  if (mustShuffleScene) {
+    mustShuffleScene = false;
+    randomizeRoomState();
+  } else syncRealTimeClock();
+}
+
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) {
-    syncRealTimeClock();
+  if (document.hidden) {
+    mustShuffleScene = true;
+  } else {
+    refreshSceneAfterReturn();
     syncDateQuickUI();
     onResume();
   }
 });
 window.addEventListener('focus', syncRealTimeClock);
-window.addEventListener('pageshow', syncRealTimeClock);
+window.addEventListener('pagehide', () => { mustShuffleScene = true; });
+window.addEventListener('pageshow', refreshSceneAfterReturn);
 setInterval(() => { syncRealTimeClock(); if (ymd(new Date()) !== lastToday) onResume(); }, 15000);
 
 scheduleIdle();
