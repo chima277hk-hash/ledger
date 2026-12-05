@@ -193,10 +193,6 @@ body.cny #amount:focus{border-bottom-color:#F3C262}
 
 .amountRow input[readonly],.editAmountBox input[readonly]{cursor:pointer}
 #amount::placeholder{font-size:24px}
-.calculatorDialog{margin-top:12px;padding:12px;border-radius:16px;background:#252840;color:#fff}
-.calculatorDialog input{width:100%;text-align:right;background:transparent;color:#fff;border:1px solid #A19CB0;border-radius:10px;padding:8px;font:700 24px/1.2 system-ui}
-.calculatorDialog .calcPreview{overflow-wrap:anywhere}
-.calculatorCancel{width:100%;margin-top:8px;min-height:42px}
 .calcDone{display:block;width:100%;min-height:42px;margin-top:6px;border:0;border-radius:10px;background:#FFF4EC;color:#342A3A;font-weight:700}
 .calcKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .calcKeys button{min-height:42px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;touch-action:manipulation}
@@ -512,6 +508,30 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(28,32,56,.64);display:grid;place-items:center;padding:20px}
 .mcard{position:relative;background:#fff;border-radius:24px;padding:22px 20px 20px;width:100%;max-width:340px;max-height:88dvh;overflow:auto;text-align:center;animation:mpop .4s cubic-bezier(.2,1.4,.4,1)}
 @keyframes mpop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+
+.modal.amount-calculator{
+  place-items:end center;padding:0;animation:calculator-backdrop .24s ease-out
+}
+.amount-calculator .mcard{
+  max-width:520px;max-height:100dvh;overscroll-behavior:contain;
+  padding:12px max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  border-radius:22px 22px 0 0;background:#252840;color:#fff;
+  animation:calculator-slide-up .28s cubic-bezier(.22,.8,.3,1)
+}
+#calculatorDraft{
+  width:100%;padding:4px 6px;border:0;background:transparent;color:inherit;text-align:right;
+  font:700 30px/1.2 system-ui;font-variant-numeric:tabular-nums
+}
+.amount-calculator .calcPreview{overflow-wrap:anywhere;padding-right:6px}
+.amount-calculator .calcKeys button{
+  min-height:clamp(44px,7dvh,56px);border:0;font-size:18px
+}
+.amount-calculator .calcKeys button[data-key="clear"]{font-size:15px}
+.amount-calculator .calcDone{
+  min-height:clamp(44px,7dvh,56px);margin-top:8px;background:#C6445B;color:#fff;touch-action:manipulation
+}
+@keyframes calculator-backdrop{from{background-color:transparent}}
+@keyframes calculator-slide-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
 .mtag{font-size:14px;font-weight:700;color:#667089}
 .micon{width:96px;height:96px;margin:14px auto 12px;border-radius:50%;display:grid;place-items:center;font-size:48px;background:color-mix(in srgb,var(--c) 16%,#fff);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 38%,#fff)}
 .mcard.fresh .micon{animation:shine 1.4s ease-out}
@@ -530,6 +550,7 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
 
 @media (prefers-reduced-motion:reduce){
   #toast{transition:none}
+  .modal.amount-calculator{animation:none}
   .pet,.pet svg,.pet svg *,.mcard,.mcard .micon,.bubble.pop,.roomGlow{animation:none!important;transition:none!important}
 }
 </style>
@@ -3176,7 +3197,12 @@ function openGiftBoxModal() {
 let modalOpen = false;
 function dateLabel(ts) { const d = new Date(ts); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; }
 function closeModal() {
-  const restoreAmountFocus = $('modal').getAttribute('aria-labelledby') === 'calculatorTitle';
+  const modal = $('modal');
+  const restoreAmountFocus = modal.classList.contains('amount-calculator');
+  if (restoreAmountFocus) {
+    modal.classList.remove('amount-calculator');
+    modal.removeAttribute('aria-label');
+  }
   $('modal').removeAttribute('aria-labelledby');
   $('modal').hidden = true; modalOpen = false; confirmCb = null; $('confetti').innerHTML = '';
   if (restoreAmountFocus) $('amount').focus({ preventScroll: true });
@@ -3317,14 +3343,10 @@ function bindNoteHistory(input, list) {
 }
 
 function openAmountCalculator() {
-  const amount = $('amount'), card = $('mcard');
+  const amount = $('amount'), modal = $('modal'), card = $('mcard');
   card.classList.remove('fresh');
-  card.innerHTML = `<div id="calculatorTitle" class="mname">輸入金額 · ${curSym(form.cur)}</div>
-    <div class="calculatorDialog">
-      <input id="calculatorDraft" type="text" inputmode="none" readonly aria-label="算式或金額">
-      <div id="calculatorPad">${calculatorHTML()}</div>
-    </div>
-    <button id="mok" class="ghost calculatorCancel" type="button">取消</button>`;
+  card.innerHTML = `<input id="calculatorDraft" type="text" inputmode="none" readonly aria-label="算式或金額">
+    <div id="calculatorPad">${calculatorHTML()}</div>`;
   const input = $('calculatorDraft'), pad = $('calculatorPad');
   input.value = amount.value;
   updateCalcPreview(input, pad, form.cur);
@@ -3332,9 +3354,11 @@ function openAmountCalculator() {
     amount.value = input.value;
     closeModal();
   });
-  $('modal').setAttribute('aria-labelledby', 'calculatorTitle');
+  modal.classList.add('amount-calculator');
+  modal.removeAttribute('aria-labelledby');
+  modal.setAttribute('aria-label', '金額計算機');
   modalOpen = true;
-  $('modal').hidden = false;
+  modal.hidden = false;
   input.focus({ preventScroll: true });
 }
 
