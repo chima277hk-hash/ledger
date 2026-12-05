@@ -526,7 +526,6 @@ h2{font-size:16px;margin:0 0 12px;font-weight:700;color:#232536}
 .amount-calculator .calcKeys button{
   min-height:clamp(44px,7dvh,56px);border:0;font-size:18px
 }
-.amount-calculator .calcKeys button[data-key="clear"]{font-size:15px}
 .amount-calculator .calcDone{
   min-height:clamp(44px,7dvh,56px);margin-top:8px;background:#C6445B;color:#fff;touch-action:manipulation
 }
@@ -760,8 +759,8 @@ function migrateData() {
 function evalMathExpr(raw) {
   const s = String(raw ?? '').trim().replace(/×/g, '*').replace(/÷/g, '/').replace(/－/g, '-').replace(/＋/g, '+');
   const numberPattern = /^(?:\d+\.?\d*|\.\d+)$/;
-  const tokens = s.match(/\d+\.?\d*|\.\d+|[+*/()-]|\S/g) || [];
-  const isExpr = tokens.some(token => /^[+*/()-]$/.test(token));
+  const tokens = s.match(/\d+\.?\d*|\.\d+|[+*/()%-]|\S/g) || [];
+  const isExpr = tokens.some(token => /^[+*/()%-]$/.test(token));
   const invalid = { val: NaN, isExpr };
   if (!tokens.length || tokens.length > 256) return invalid;
 
@@ -769,11 +768,19 @@ function evalMathExpr(raw) {
   function factor() {
     const token = tokens[i++];
     if (token === '-' || token === '+') return (token === '-' ? -1 : 1) * factor();
+    let value;
     if (token === '(') {
-      const value = expression();
-      return tokens[i++] === ')' ? value : NaN;
+      value = expression();
+      if (tokens[i++] !== ')') return NaN;
+    } else {
+      if (!token || !numberPattern.test(token)) return NaN;
+      value = Number(token);
     }
-    return token && numberPattern.test(token) ? Number(token) : NaN;
+    if (tokens[i] === '%') {
+      i++;
+      value /= 100;
+    }
+    return value;
   }
   function product() {
     let value = factor();
@@ -3248,10 +3255,18 @@ const CALC_KEYS = [['7','7'],['8','8'],['9','9'],['/','÷'],['4','4'],['5','5'],
   ['1','1'],['2','2'],['3','3'],['-','−'],['0','0'],['.','.'],['=','='],['+','＋'],
   ['(', '('], [')', ')'], ['back', '⌫'], ['clear', '清除']];
 
-function calculatorHTML() {
+const AMOUNT_CALC_KEYS = [
+  ['clear', 'C', '清除'], ['brackets', '( )', '括號'], ['/', '÷'], ['*', '×'],
+  ['7', '7'], ['8', '8'], ['9', '9'], ['back', '⌫'],
+  ['4', '4'], ['5', '5'], ['6', '6'], ['-', '−'],
+  ['1', '1'], ['2', '2'], ['3', '3'], ['+', '＋'],
+  ['%', '%', '百分比'], ['0', '0'], ['.', '.'], ['=', '=']
+];
+
+function calculatorHTML(keys = CALC_KEYS) {
   return `<div class="calcPreview num" aria-live="polite"></div>
-    <div class="calcKeys" role="group" aria-label="金額計算機">${CALC_KEYS.map(([key, label]) =>
-      `<button type="button" data-key="${key}"${key === 'back' ? ' aria-label="刪除最後一字"' : ''}>${label}</button>`).join('')}</div>
+    <div class="calcKeys" role="group" aria-label="金額計算機">${keys.map(([key, label, ariaLabel = key === 'back' ? '刪除最後一字' : '']) =>
+      `<button type="button" data-key="${key}"${ariaLabel ? ` aria-label="${ariaLabel}"` : ''}>${label}</button>`).join('')}</div>
     <button type="button" class="calcDone" data-key="done">完成</button>`;
 }
 
@@ -3282,8 +3297,17 @@ function bindCalculator(input, pad, getCurrency, finish) {
     } else if (operators.includes(key) && /[+*/-]$/.test(value) && value.length > 1 && !value.endsWith('(-')) {
       input.value = value.slice(0, -1) + key;
     } else {
-      const base = evaluated && /[\d.(]/.test(key) ? '' : value;
-      if (base.length < 150) input.value = base + key;
+      const base = evaluated && (/[\d.(]/.test(key) || key === 'brackets') ? '' : value;
+      if (key === '%' || key === 'brackets') {
+        const endsWithOperand = /[\d.)%]$/.test(base);
+        if (key === '%') {
+          if (!endsWithOperand || base.endsWith('%')) return;
+        } else {
+          const hasOpenBracket = (base.match(/\(/g) || []).length > (base.match(/\)/g) || []).length;
+          key = endsWithOperand ? (hasOpenBracket ? ')' : '*(') : '(';
+        }
+      }
+      if (base.length + key.length <= 150) input.value = base + key;
     }
     evaluated = key === '=' || key === 'done';
     updateCalcPreview(input, pad, getCurrency());
@@ -3309,7 +3333,7 @@ function bindCalculator(input, pad, getCurrency, finish) {
     }
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const key = { Backspace: 'back', Delete: 'clear', Enter: '=' }[event.key] || event.key;
-    if (!CALC_KEYS.some(([value]) => value === key)) return;
+    if (!CALC_KEYS.some(([value]) => value === key) && !(finish && key === '%')) return;
     event.preventDefault();
     if (pad.hidden) setCalculatorOpen(input, pad, true);
     press(key);
@@ -3346,7 +3370,7 @@ function openAmountCalculator() {
   const amount = $('amount'), modal = $('modal'), card = $('mcard');
   card.classList.remove('fresh');
   card.innerHTML = `<input id="calculatorDraft" type="text" inputmode="none" readonly aria-label="算式或金額">
-    <div id="calculatorPad">${calculatorHTML()}</div>`;
+    <div id="calculatorPad">${calculatorHTML(AMOUNT_CALC_KEYS)}</div>`;
   const input = $('calculatorDraft'), pad = $('calculatorPad');
   input.value = amount.value;
   updateCalcPreview(input, pad, form.cur);
